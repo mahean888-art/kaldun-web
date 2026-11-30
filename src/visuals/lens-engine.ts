@@ -168,7 +168,9 @@ export function createEngine(opts: { reduced: boolean; exporting?: boolean }): E
     resize(px); mode = m;
     world.step(t - 0.02, 0, m === 'all' ? 30 : 36);
     drawLens(m, t, 0.02, m === 'all' ? 30 : 36);
-    return canvas.toDataURL('image/png');
+    const url = canvas.toDataURL('image/png');
+    size = -1;
+    return url;
   };
   const exportWide = (w: WorldKey, t: number, W: number, H: number, o: { yaw?: number; dist?: number; h?: number; fov?: number } = {}): string => {
     size = -1;

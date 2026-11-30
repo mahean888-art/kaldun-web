@@ -70,6 +70,12 @@ export function initLenses(root: ParentNode): void {
       const { createEngine } = await import('./lens-engine');
       engine = createEngine({ reduced, exporting });
       if (exporting) (window as unknown as { __lens: Engine }).__lens = engine;
+      // the cards' stills come from the same model, drawn once here
+      for (const c of cards) {
+        const img = c.querySelector<HTMLImageElement>('.lens__poster img');
+        const px = Math.round((c.querySelector('.lens__box')?.clientWidth ?? 300) * 0.82 * Math.min(devicePixelRatio || 1, 2));
+        if (img && px > 0) img.src = engine.exportLens((c.dataset['lens'] ?? 'money') as 'money', Number(c.dataset['lensT'] ?? 2.5), px);
+      }
       sync();
     } catch {
       /* no WebGL: the stills stay */
@@ -88,8 +94,12 @@ export function initLenses(root: ParentNode): void {
   }
   document.addEventListener('visibilitychange', () => { docVisible = !document.hidden; sync(); });
 
-  const start = (): void => void load();
-  if (exporting) start();
-  else if ('requestIdleCallback' in window) (window as unknown as { requestIdleCallback: (f: () => void, o: object) => void }).requestIdleCallback(start, { timeout: 1200 });
-  else setTimeout(start, 400);
+  let started = false;
+  const start = (): void => { if (!started) { started = true; void load(); } };
+  if (exporting || hero) start();
+  else {
+    // the engine is only needed once the worlds come near
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '900px 0px' });
+    cards.forEach((c) => io.observe(c));
+  }
 }

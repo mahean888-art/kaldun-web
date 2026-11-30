@@ -82,6 +82,39 @@ export function initHow(root: HTMLElement): void {
   pauses.forEach((b) => b.addEventListener('click', () => setPaused(!paused)));
   setPaused(paused);
 
+  // ---- the clock: drag back and every field shows only what was known then
+  const track = root.querySelector<HTMLElement>('[data-hz-track]');
+  const head = root.querySelector<HTMLElement>('[data-hz-head]');
+  const asof = root.querySelector<HTMLElement>('[data-hz-asof]');
+  const known = Array.from(root.querySelectorAll<HTMLElement>('[data-known]'));
+  const MAX = 90;
+  const setBack = (back: number): void => {
+    back = Math.round(Math.max(0, Math.min(MAX, back)));
+    if (head) head.style.left = `${((1 - back / MAX) * 100).toFixed(2)}%`;
+    const label = back === 0 ? 'Now' : `T − ${back} day${back === 1 ? '' : 's'}`;
+    if (asof) asof.textContent = label;
+    track?.setAttribute('aria-valuenow', String(MAX - back));
+    track?.setAttribute('aria-valuetext', label);
+    known.forEach((k) => k.classList.toggle('is-unknown', back > Number(k.dataset['known'] ?? 0)));
+    root.classList.toggle('is-rewound', back > 0);
+  };
+  if (track) {
+    const fromX = (x: number): number => { const r = track.getBoundingClientRect(); return (1 - (x - r.left) / r.width) * MAX; };
+    let drag = false;
+    track.addEventListener('pointerdown', (e) => { drag = true; track.setPointerCapture(e.pointerId); setBack(fromX(e.clientX)); });
+    track.addEventListener('pointermove', (e) => { if (drag) setBack(fromX(e.clientX)); });
+    track.addEventListener('pointerup', () => (drag = false));
+    const steps: Record<string, number> = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1, PageDown: 7, PageUp: -7 };
+    track.addEventListener('keydown', (e) => {
+      const back = MAX - Number(track.getAttribute('aria-valuenow') ?? MAX);
+      const d = steps[e.key];
+      if (d !== undefined) { e.preventDefault(); setBack(back + d); }
+      else if (e.key === 'Home') { e.preventDefault(); setBack(MAX); }
+      else if (e.key === 'End') { e.preventDefault(); setBack(0); }
+    });
+    setBack(0);
+  }
+
   // ---- the loops; each runs only while its screen is in view and not paused
   const visible = new Set<Element>();
   const live = (el: Element): boolean => visible.has(el) && !paused;
@@ -136,10 +169,10 @@ export function initHow(root: HTMLElement): void {
         const head = 186 * (1 - s / 1.8);
         const broke = s >= 1.8;
         set('shock', s.toFixed(1));
-        set('head', broke ? 'Breached' : head.toFixed(0), broke);
+        set('head', broke ? 'Breached' : `$${head.toFixed(0)}M`, broke);
         set('cov', Math.max(0.6, 1.34 - 0.08 * s * s).toFixed(2), 1.34 - 0.08 * s * s < 1.2);
-        set('exp', (412 + 96 * s).toFixed(0));
-        set('call', (s < 0.8 ? 0 : 64 * (s - 0.8)).toFixed(0), s > 1.6);
+        set('exp', `$${(412 + 96 * s).toFixed(0)}M`);
+        set('call', `$${(s < 0.8 ? 0 : 64 * (s - 0.8)).toFixed(0)}M`, s > 1.6);
         set('slip', (s < 1.2 ? 0 : Math.round(4 * (s - 1.2))).toString(), s > 2.2);
         cur.style.left = `${(s / 3) * 100}%`;
         shockOut.textContent = `${s.toFixed(1)}×`;
@@ -171,26 +204,25 @@ export function initHow(root: HTMLElement): void {
     }
   };
 
-  // 04: write the hash, step the status, seal
+  // 04: recorded, then reality settles, it is scored, and the agent updates
   const loop4 = async (el: HTMLElement): Promise<void> => {
-    const h = el.querySelector<HTMLElement>('[data-hash]')!;
-    const full = h.dataset['hash'] ?? '';
     const sts = Array.from(el.querySelectorAll<HTMLElement>('[data-st]'));
     const tag = el.querySelector<HTMLElement>('.zr__new')!;
+    const names = ['Recorded', 'Settled', 'Scored', 'Agent updated'];
     for (;;) {
       await until(el);
-      el.classList.remove('is-sealed');
-      tag.textContent = 'Sealing';
-      sts.forEach((s, k) => s.classList.toggle('is-on', k === 0));
-      h.textContent = '';
-      for (let i = 2; i <= full.length; i += 2) {
+      el.classList.remove('is-settled', 'is-sealed');
+      sts.forEach((x, k) => x.classList.toggle('is-on', k === 0));
+      tag.textContent = names[0]!;
+      await wait(1800);
+      for (let k = 1; k < sts.length; k++) {
         await until(el);
-        h.textContent = full.slice(0, i);
-        await wait(38);
+        sts[k]!.classList.add('is-on');
+        tag.textContent = names[k]!;
+        el.classList.add('is-settled');
+        await wait(1300);
       }
-      await wait(400);
       el.classList.add('is-sealed');
-      tag.textContent = 'Committed';
       await wait(5200);
     }
   };
@@ -204,9 +236,9 @@ export function initHow(root: HTMLElement): void {
     s3?.querySelectorAll('[data-m]').forEach((m) => m.classList.add('is-in'));
     s3?.querySelectorAll('[data-ag]').forEach((a) => a.classList.add('is-done'));
     if (s4) {
-      const h = s4.querySelector<HTMLElement>('[data-hash]')!;
-      h.textContent = h.dataset['hash'] ?? '';
-      s4.classList.add('is-sealed');
+      s4.classList.add('is-settled', 'is-sealed');
+      s4.querySelectorAll('[data-st]').forEach((x) => x.classList.add('is-on'));
+      const t = s4.querySelector('.zr__new'); if (t) t.textContent = 'Agent updated';
     }
   };
 

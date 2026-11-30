@@ -11,14 +11,14 @@
  */
 import { prefersReducedMotion } from '../lib/prefers';
 
-const MODEL = 'The institution, and the world it depends on: its capital, contracts, counterparties, markets and rules.';
+const MODEL = 'Contracts, ledgers, market data and rules compiled into one model that can be rewound to any moment.';
 // Scenes: [duration, caption, step]. The world and the institution are both step 01, Model.
 const SCENES: Array<[number, string, number]> = [
   [6000, MODEL, 1],
   [7000, MODEL, 1],
-  [9000, 'Each decision is stress-tested against past crises and the smallest shock that breaks it.', 2],
-  [9000, 'It finds the change that holds: a new allocation, new terms, a new sequence.', 3],
-  [9000, 'The answer and its evidence, recorded before the outcome.', 4],
+  [9000, 'The plan is run forward against reacting counterparties, while an adversary searches for the smallest shock that breaks it.', 2],
+  [9000, 'Decision agents search for the allocation, timing or terms that hold, and counterparty agents respond on their own balance sheets.', 3],
+  [9000, 'Every expectation is recorded before the outcome and scored after; the scores train the agents.', 4],
 ];
 const FIRST = [1, 3, 4, 5]; // the first scene of each step
 const step = (n: number): number => SCENES[n - 1]![2];

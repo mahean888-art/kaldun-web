@@ -64,7 +64,7 @@ export function initDeck(host: HTMLElement): void {
   if (!stage || !canvas) return;
   const c = canvas.getContext('2d');
   if (!c) return;
-  const narrowQ = window.matchMedia('(max-width: 759px)');
+  const narrowQ = window.matchMedia('(max-width: 0px)'); // the whole world on every screen
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const slow = !!conn?.saveData || (!!conn?.effectiveType && conn.effectiveType !== '4g');
   const still = prefersReducedMotion() || (navigator.hardwareConcurrency ?? 4) <= 2 || slow;

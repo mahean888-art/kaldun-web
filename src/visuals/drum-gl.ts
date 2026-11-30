@@ -24,7 +24,8 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const FRONT = 0.985;
 const LIGHT = new THREE.Vector3(-0.35, 0.75, 0.56).normalize();
-const PANELS = ['Reserves', 'Redemptions', 'Collateral', 'Positions', 'Terms', 'Exposure', 'Flows'];
+// the books of all three worlds, side by side: money, power and compute, trade
+const PANELS = ['Reserves', 'Grid load', 'Freight', 'Redemptions', 'Capacity', 'Cargo afloat', 'Collateral', 'Interconnect', 'Letters of credit'];
 
 function rnd(seed: number): () => number {
   let s = Math.abs(Math.floor(seed * 2654435761)) % 2147483647 || 7;

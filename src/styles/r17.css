@@ -17,7 +17,7 @@
 
 /* ---- FM-00 the drum */
 .fh__box { padding: 14px clamp(20px, 2.6vw, 40px) 12px; place-items: stretch; }
-.dr { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 10px; }
+.dr { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 10px; padding-top: 34px; }
 .dr__clock { justify-self: center; margin: 3px 0 0; line-height: 20px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #6f6a62; font-variant-numeric: tabular-nums; }
 .dr.is-back .dr__clock { color: var(--amber-d); }
 .dr__stage { position: relative; min-height: 0; overflow: hidden; cursor: ns-resize; touch-action: pan-x; border-radius: 4px;
@@ -193,3 +193,12 @@
 #manifesto .win--feature.mf, .mf { --ch: 22px; --cf-fill: #f3eee5; --cf-edge: rgba(20, 18, 16, 0.3); border: 0 !important; box-shadow: none !important; padding: clamp(32px, 4vw, 56px) clamp(28px, 4vw, 60px) !important; background: var(--cf-edge) !important; }
 .mf .win__br { display: none; }
 @media (max-width: 1023px) { .mx { grid-template-columns: minmax(0, 1fr); } .mx__plaque { grid-template-columns: minmax(0, 1fr); } .mx__plaque li + li { border-left: 0; border-top: 1px solid rgba(20, 18, 16, 0.18); } }
+
+/* the mark: its first square is a lamp with a loose contact */
+.bar__brand .bar__squares i:first-child { animation: mark-glitch 5.2s steps(1, end) infinite; }
+@keyframes mark-glitch {
+  0%, 58%, 100% { opacity: 1; }
+  59% { opacity: 0.15; } 60% { opacity: 1; } 61.5% { opacity: 0.2; } 63% { opacity: 1; }
+  86% { opacity: 1; } 87% { opacity: 0.25; } 88% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .bar__brand .bar__squares i:first-child { animation: none; } }

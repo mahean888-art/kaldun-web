@@ -133,15 +133,16 @@
 .mx__h { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4vw, 64px); line-height: 1.02; letter-spacing: -0.012em; color: #141210; max-width: 13ch; }
 .mx__p p { margin: 0 0 14px; max-width: 46ch; font-size: clamp(17px, 1.25vw, 19px); line-height: 1.55; color: #3e3a34; }
 .mx__p a { color: #141210; text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-.mx__p .mx__k { margin-top: 22px; font-family: var(--serif); font-size: clamp(22px, 1.8vw, 28px); line-height: 1.2; color: #141210; }
-.mx__plaque { --ch: 14px; --cf-fill: #eee8dd; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(32px, 5vh, 52px) 0 0; padding: 0; list-style: none; }
-.mx__plaque li { position: relative; display: grid; gap: 8px; padding: 20px 24px 22px; }
-.mx__plaque li + li { border-left: 1px solid rgba(20, 18, 16, 0.18); }
-.mx__plaque b { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 1.8vw, 28px); line-height: 1.1; color: #8a857c; }
+.mx__p .mx__k { margin: 30px 0 0; padding-top: 24px; border-top: 1px solid rgba(20, 18, 16, 0.2); max-width: 28ch; font-family: var(--serif); font-size: clamp(26px, 2.3vw, 36px); line-height: 1.1; letter-spacing: -0.006em; color: #141210; }
+.mx__plaque { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(44px, 7vh, 72px) 0 0; padding: 0; list-style: none; border-top: 1.5px solid #141210; }
+.mx__plaque::before { content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 1px; background: rgba(20, 18, 16, 0.3); }
+.mx__plaque li { display: grid; align-content: start; gap: 12px; padding: 26px 28px 6px 0; }
+.mx__plaque li + li { padding-left: 28px; border-left: 1px solid rgba(20, 18, 16, 0.14); }
+.mx__plaque b { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.3vw, 36px); line-height: 1.05; letter-spacing: -0.006em; color: #6f6a62; }
 .mx__plaque .is-lit b { color: #141210; }
-.mx__plaque .is-lit .eng { color: var(--amber-d); display: flex; align-items: center; gap: 8px; }
-.mx__plaque .is-lit i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px rgba(232, 138, 0, 0.8); }
-.mx__plaque .is-lit::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--amber); }
+.mx__plaque .is-lit .eng { display: flex; align-items: center; gap: 10px; color: #141210; }
+.mx__sq { display: inline-flex; gap: 3px; }
+.mx__sq i { width: 7px; height: 7px; background: var(--amber); }
 
 /* ---- FM-03 worlds: three cartridges */
 .ct7s { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 30px); margin-top: clamp(26px, 3.6vh, 40px); }
@@ -194,7 +195,7 @@
 /* ---- FM-05 teaser panel */
 #manifesto .win--feature.mf, .mf { --ch: 22px; --cf-fill: #f3eee5; --cf-edge: rgba(20, 18, 16, 0.3); border: 0 !important; box-shadow: none !important; padding: clamp(32px, 4vw, 56px) clamp(28px, 4vw, 60px) !important; background: var(--cf-edge) !important; }
 .mf .win__br { display: none; }
-@media (max-width: 1023px) { .mx { grid-template-columns: minmax(0, 1fr); } .mx__plaque { grid-template-columns: minmax(0, 1fr); } .mx__plaque li + li { border-left: 0; border-top: 1px solid rgba(20, 18, 16, 0.18); } }
+@media (max-width: 1023px) { .mx { grid-template-columns: minmax(0, 1fr); } .mx__plaque { grid-template-columns: minmax(0, 1fr); } .mx__plaque li { padding: 20px 0 18px; } .mx__plaque li + li { padding-left: 0; border-left: 0; border-top: 1px solid rgba(20, 18, 16, 0.14); } }
 
 /* the mark: its first square is a lamp with a loose contact */
 .bar__brand .bar__squares i:first-child { animation: mark-glitch 5.2s steps(1, end) infinite; }

@@ -69,9 +69,8 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
   let W = 400, H = 200, D = 60, R = 40, P = 1;
   let ROWS = 24, rowPx = 120, sAsof = 0, phase = 0, firstBelow = 0;
   let back = 0;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const now0 = today.getTime();
+  const midnight = (): number => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  let now0 = midnight();
   let drawnBase = NaN;
   let texW = 2048, texH = 2048, k = 1;
 
@@ -278,6 +277,12 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
     map.offset.set(0, (f + phase) / ROWS);
   };
 
+  // a page left open past midnight turns to the new day
+  setInterval(() => {
+    const m = midnight();
+    if (m === now0) return;
+    now0 = m; rowCache.clear(); drawnBase = NaN; setBack(back); render();
+  }, 30000);
   const asOf = (): Date => new Date(now0 - Math.round(back) * DAY);
   const render = (): void => { renderer.render(scene, camera); };
   const snapshot = (): string => { render(); return canvas.toDataURL('image/png'); };

@@ -16,7 +16,7 @@ export function initDrum(root: HTMLElement): void {
   const cv = root.querySelector<HTMLCanvasElement>('.dr__cv');
   const plateEl = root.querySelector<HTMLElement>('.dr__plate');
   const clock = root.querySelector<HTMLElement>('[data-drum-clock]');
-  if (!stage || !cv || !plateEl) return;
+  if (!stage || !cv) return;
   const reduced = prefersReducedMotion();
   const exporting = new URLSearchParams(location.search).has('drumexport');
   let drum: Drum | null = null;
@@ -49,7 +49,7 @@ export function initDrum(root: HTMLElement): void {
   const size = (): void => {
     if (!drum) return;
     const r = stage.getBoundingClientRect();
-    drum.resize(r.width, r.height, plateEl.offsetHeight + 28);
+    drum.resize(r.width, r.height, plateEl ? plateEl.offsetHeight + 28 : 0);
     drum.render();
   };
 

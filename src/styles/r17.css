@@ -241,3 +241,8 @@
 /* ---- footer: the maker's plate */
 .foot__plate { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 8px 0; border-block: 1px solid rgba(20, 18, 16, 0.3); font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6f6a62; }
 @media (max-width: 600px) { .foot__plate span:nth-child(2) { display: none; } }
+
+/* manifesto: the drum as the figure, no plate */
+.dr--fig { height: auto; display: block; padding: 0; }
+.dr--fig .dr__stage { aspect-ratio: 16 / 9; min-height: 0; }
+.man__fig .dr--fig { -webkit-mask-image: none; mask-image: none; }

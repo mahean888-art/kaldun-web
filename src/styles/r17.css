@@ -202,3 +202,42 @@
   86% { opacity: 1; } 87% { opacity: 0.25; } 88% { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .bar__brand .bar__squares i:first-child { animation: none; } }
+
+/* ---- FM-03 worlds: engraved spec sheets */
+.wps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 30px); margin-top: clamp(28px, 4vh, 44px); }
+.wp { position: relative; display: flex; flex-direction: column; padding: 30px clamp(18px, 1.8vw, 26px) 22px; background: #efe9de; border-radius: 10px; outline: none; }
+.wp__frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wp__frame path { fill: none; stroke: #2a2620; stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.wp.is-first .wp__frame path { stroke: var(--amber); }
+.wp__code { position: absolute; left: 50%; top: 0; transform: translateX(-50%); margin: 0; line-height: 14px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; color: #2a2620; }
+.wp__first { position: absolute; right: 18px; top: 14px; display: flex; align-items: center; gap: 7px; margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--amber-d); }
+.wp__first i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px rgba(232, 138, 0, 0.8); }
+.wp__fig { position: relative; margin: 18px -4px 0; aspect-ratio: 1080 / 900; }
+.wp__ink, .wp__lit { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+.wp__lit { opacity: 0; transition: opacity 0.7s ease; }
+.wp:hover .wp__lit, .wp:focus-visible .wp__lit, .wp.is-lit .wp__lit { opacity: 1; }
+.wp__lead { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wp__lead polyline { fill: none; stroke: #2a2620; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.wp__lead circle { fill: #2a2620; }
+.wp__lb { position: absolute; transform: translate(0, -100%); padding: 1px 4px 3px; margin-left: -4px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: #2a2620; background: #efe9de; }
+.wp__lb[data-r] { transform: translate(-100%, -100%); margin-left: 4px; }
+.wp__t { margin: 10px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 1.9vw, 30px); line-height: 1.05; color: #141210; }
+.wp__who { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #4a453e; }
+.wp__dim { margin-top: auto; padding-top: 18px; }
+.wp__dim .eng { margin: 0 0 6px; }
+.wp__ruler { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #141210; }
+.wp__ruler i { position: relative; flex: 1; height: 1px; background: #2a2620; }
+.wp__ruler i::before, .wp__ruler i::after { content: ''; position: absolute; top: -4px; width: 1px; height: 9px; background: #2a2620; }
+.wp__ruler i::before { left: 0; } .wp__ruler i::after { right: 0; }
+.wp.is-first .wp__ruler i { background: var(--amber); }
+@media (max-width: 1023px) { .wps { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- transport: the record light */
+.tc__rec { position: absolute; right: 14px; top: 8px; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 8px; background: #E88A00; color: #1a1815; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0; transition: opacity 0.3s; }
+.tc__rec i { width: 7px; height: 7px; border-radius: 50%; background: #1a1815; animation: am-blink 1s steps(1, end) infinite; }
+.tc__rec b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.tc.is-rec .tc__rec, [data-tc].is-rec .tc__rec { opacity: 1; }
+
+/* ---- footer: the maker's plate */
+.foot__plate { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 8px 0; border-block: 1px solid rgba(20, 18, 16, 0.3); font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #6f6a62; }
+@media (max-width: 600px) { .foot__plate span:nth-child(2) { display: none; } }

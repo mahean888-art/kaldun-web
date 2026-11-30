@@ -208,7 +208,7 @@ export function mountHome(root: ParentNode = document): void {
   if (dossier) initDossier(dossier);
   const fm = qs<HTMLElement>('[data-film]', root);
   if (fm) initFilm(fm);
-  const wx = qs<HTMLElement>('[data-wx]', root);
+  const wx = qs<HTMLElement>('[data-wps]', root);
   if (wx) initWorlds(wx);
   const drum = qs<HTMLElement>('[data-drum]', root);
   if (drum) initDrum(drum);

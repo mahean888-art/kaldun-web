@@ -180,7 +180,9 @@ export function initTape(root: HTMLElement): void {
     text('One clock', bx, by + bh / 2 + 22, 0.55, 'center');
   };
 
+  const rec = root.querySelector<HTMLElement>('[data-tc-rec]');
   const drawCal = (t: number): void => {
+    if (rec) { const sec = Math.floor(97 + t); rec.textContent = `00:${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
     const x0 = 40, x1 = SW - 30, y = SH * 0.58;
     glow(0.3, 1, 0); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
     const tr = x0 + (x1 - x0) * 0.12, ts = x0 + (x1 - x0) * 0.78;
@@ -211,6 +213,7 @@ export function initTape(root: HTMLElement): void {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, SW, SH);
     g.shadowBlur = 0;
+    root.classList.toggle('is-rec', step === 4);
     if (step === 1) drawModel(t);
     else if (step === 2) drawFan(t, 'sim');
     else if (step === 3) drawFan(t, 'int');

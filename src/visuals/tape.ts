@@ -1,6 +1,6 @@
 /**
- * How it works: the tape transport. A charcoal console with two reels behind
- * smoked glass (the past on the left, the futures on the right), a counter,
+ * How it works: the tape transport. A bone console with two reels drawn as
+ * engraved line work (the past on the left, the futures on the right), a counter,
  * an amber scope and four keys: Model, Simulate, Intervene, Calibrate.
  *
  * On wide screens the section is pinned while you scroll: the console opens,
@@ -78,12 +78,14 @@ export function initTape(root: HTMLElement): void {
     reels.appendChild(g);
     return g;
   };
+  // the tape pack is drawn as its winding: fine concentric rings, engraved
+  reels.insertAdjacentHTML('afterbegin', '<defs><radialGradient id="tc-wind" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="3.2" spreadMethod="repeat"><stop offset="0" stop-color="#e3d9c7"/><stop offset="0.62" stop-color="#e3d9c7"/><stop offset="0.8" stop-color="#bfb199"/><stop offset="1" stop-color="#e3d9c7"/></radialGradient></defs>');
   const tape = document.createElementNS(NS, 'path');
   tape.setAttribute('class', 'tc__tape');
   reels.appendChild(tape);
   const L = reel(118, 150, 'tc__reel'), Rr = reel(362, 150, 'tc__reel');
   const head = document.createElementNS(NS, 'g');
-  head.innerHTML = '<circle cx="176" cy="292" r="8" class="tc__guide"/><circle cx="304" cy="292" r="8" class="tc__guide"/><rect x="220" y="286" width="40" height="22" rx="2" class="tc__head"/><text x="240" y="328" class="tc__hl" text-anchor="middle">HEAD</text>';
+  head.innerHTML = '<circle cx="176" cy="292" r="8" class="tc__guide"/><circle cx="304" cy="292" r="8" class="tc__guide"/><rect x="220" y="286" width="40" height="22" rx="2" class="tc__head"/>';
   reels.appendChild(head);
   const drawReels = (): void => {
     const rl = 46 + 58 * (1 - p), rr = 46 + 58 * p;

@@ -216,6 +216,11 @@ export function mountHome(root: ParentNode = document): void {
   if (tc) initTape(tc);
   const rp = qs<HTMLElement>('[data-replay]', root);
   if (rp) initReplay(rp);
+  const mxp = qs<HTMLElement>('.mx__plaque .is-lit', root);
+  if (mxp) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { mxp.classList.add('is-drawn'); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(mxp);
+  }
   initFolders(root);
   initLenses(root);
   initFields(root);

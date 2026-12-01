@@ -35,9 +35,8 @@ export function initReplay(fig: HTMLElement): void {
   };
   const earn = (): void => {
     if (!sw) return;
-    sw.style.setProperty('--pos', '1');
-    sw.querySelectorAll('.vz__stops li').forEach((li, i) => li.classList.toggle('is-on', i === 1));
-    sw.setAttribute('aria-label', 'Earned autonomy: a three-position switch, Shadow, Co-pilot, Bounded. On this record it has moved from Shadow to Co-pilot; Bounded is earned next.');
+    sw.querySelectorAll('.vz__dial span').forEach((el, i) => el.classList.toggle('is-on', i === 1));
+    sw.setAttribute('aria-label', 'Earned autonomy: on this record the selector has moved from Shadow to Co-pilot. Bounded execution is earned next.');
   };
 
   if (prefersReducedMotion()) { set(END); earn(); return; }

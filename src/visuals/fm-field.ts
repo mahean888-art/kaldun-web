@@ -79,7 +79,6 @@ export function initFmField(cv: HTMLCanvasElement): void {
   let cells: Cell[] = [];
   let waves: Wave[] = [];
   let lastWave = 0;
-  let burst = 0;
   const T0 = performance.now();
   const mouse = { x: -999, y: -999, on: false };
   let egg: { t0: number; ps: EggPart[]; g: number } | null = null;
@@ -87,10 +86,11 @@ export function initFmField(cv: HTMLCanvasElement): void {
   const pauseBtn = document.querySelector<HTMLButtonElement>('[data-lg-pause]');
 
   const setFonts = (): void => {
-    const s = small ? 11.5 : 12.5;
+    // every figure and tag on the field is at least 12px, like the rest of the site
+    const s = small ? 12 : 13;
     FM = `500 ${s}px "IBM Plex Mono", "Geist Mono", ui-monospace, monospace`;
-    FS = `400 ${s - 2.5}px "IBM Plex Mono", "Geist Mono", ui-monospace, monospace`;
-    FN = `500 8.5px "IBM Plex Mono", "Geist Mono", ui-monospace, monospace`;
+    FS = `400 12px "IBM Plex Mono", "Geist Mono", ui-monospace, monospace`;
+    FN = `400 12px "IBM Plex Mono", "Geist Mono", ui-monospace, monospace`;
   };
 
   const build = (): void => {
@@ -125,8 +125,8 @@ export function initFmField(cv: HTMLCanvasElement): void {
       const pt = H - pb - pillEl.offsetHeight;
       const pad = small ? 12 : 18;
       const free = Math.max(0, pt - tb - 2 * pad - hb.height - g1 - g2);
-      n = free >= 2 * 5 * (small ? 30 : 34) ? 5 : 4;
-      ch = Math.max(small ? 24 : 28, Math.min(small ? 38 : 44, free / (2 * n)));
+      n = free >= 2 * 5 * (small ? 32 : 36) ? 5 : free >= 2 * 4 * 31 ? 4 : 3;
+      ch = Math.max(31, Math.min(small ? 40 : 44, free / (2 * n)));
       const blockH = hb.height + g1 + g2 + 2 * n * ch;
       const want = tb + (pt - tb - blockH) / 2;
       const cur = hb.top - g1 - n * ch;
@@ -140,8 +140,8 @@ export function initFmField(cv: HTMLCanvasElement): void {
       topY = hb.top - g1;
       botY = hb.bottom + g2;
       const avail = Math.max(0, Math.min(topY - lo, hi - botY));
-      n = avail >= 5 * 34 ? 5 : avail >= 4 * 28 ? 4 : Math.max(2, Math.floor(avail / 28));
-      ch = n > 0 ? Math.max(26, Math.min(46, avail / n)) : 34;
+      n = avail >= 5 * 36 ? 5 : avail >= 4 * 32 ? 4 : Math.max(2, Math.floor(avail / 32));
+      ch = n > 0 ? Math.max(31, Math.min(46, avail / n)) : 34;
     }
 
     cx.font = FM;
@@ -171,21 +171,6 @@ export function initFmField(cv: HTMLCanvasElement): void {
         c.age = hash(c.x + c.y) * 4;
       }
     }
-  };
-
-  const drawMark = (x: number, y: number, size: number, rot: number): void => {
-    cx.save();
-    cx.translate(x, y);
-    cx.rotate(rot);
-    const s = size / 64;
-    cx.scale(s, s);
-    cx.translate(-32, -32);
-    cx.fillStyle = '#FFFFFF';
-    cx.fill(MARK_OUTER);
-    cx.beginPath();
-    cx.arc(32, 32, 9.2, 0, Math.PI * 2);
-    cx.fill();
-    cx.restore();
   };
 
   const resolveCell = (c: Cell, ox: number, oy: number): void => {
@@ -254,7 +239,7 @@ export function initFmField(cv: HTMLCanvasElement): void {
     if (!egg) return;
     const t = (now - egg.t0) / 1000;
     const E = 2.65, R = 1.65, END = E + R + 0.3;
-    const fb = small ? 11.5 : 12.5;
+    const fb = small ? 12 : 13;
     const fl = Math.max(7.5, egg.g * 0.72);
     const lift = clamp01(t / 0.55);
     const back = easeInOut(clamp01((t - E - 0.45) / 1.15));
@@ -273,7 +258,7 @@ export function initFmField(cv: HTMLCanvasElement): void {
       if (t >= E) {
         cx.font = FN;
         cx.fillStyle = `rgba(255,255,255,${(0.32 * a).toFixed(3)})`;
-        cx.fillText(c.k[0], c.x, base - 13);
+        cx.fillText(c.k[0], c.x, base - 15);
       }
     }
 
@@ -390,7 +375,7 @@ export function initFmField(cv: HTMLCanvasElement): void {
         // Domain & horizon tag above calibrated actual
         cx.font = FN;
         cx.fillStyle = `rgba(255,255,255,${(0.32 + 0.22 * c.f).toFixed(3)})`;
-        cx.fillText(c.k[0], c.x, base - 13.5);
+        cx.fillText(c.k[0], c.x, base - 15);
 
         // Calibrated figure
         cx.font = FM;
@@ -407,7 +392,7 @@ export function initFmField(cv: HTMLCanvasElement): void {
           const p = easeOut(1 - c.f);
           cx.font = FS;
           cx.fillStyle = `rgba(255,255,255,${(0.42 * c.f).toFixed(3)})`;
-          cx.fillText(c.k[4], c.x + wVal + 15, base - p * 15);
+          cx.fillText(c.k[4], c.x + wVal + 15 + p * 10, base); // fades sideways, clear of the tag above
         }
       } else {
         const fadeIn = c.f < 0 ? 1 + c.f : 1;
@@ -424,10 +409,6 @@ export function initFmField(cv: HTMLCanvasElement): void {
       }
     }
 
-    if (mouse.on) {
-      drawMark(mouse.x, mouse.y, (small ? 16 : 19) * (1 + burst * 0.65), t * 0.55);
-    }
-    if (burst > 0 && running) burst = Math.max(0, burst - 0.05);
 
     if (running && !document.hidden) raf = requestAnimationFrame(frame);
   };
@@ -447,7 +428,6 @@ export function initFmField(cv: HTMLCanvasElement): void {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     mouse.on = true;
-    burst = 1;
     const R2 = (small ? 56 : 82) * 2;
     for (const c of cells) {
       const dx = c.x + cw * 0.28 - e.clientX;

@@ -4,7 +4,6 @@ import '../styles/index.css';
 import '../styles/r19.css';
 import { ready, qsa } from '../lib/dom';
 import { initFmField } from '../visuals/fm-field';
-import { initLedger } from '../visuals/ledger';
 import { initRecord } from '../components/record';
 import { mountHome } from '../mounts';
 import { EMAIL } from '../data/site';
@@ -28,9 +27,6 @@ ready(() => {
 
   const field = document.querySelector<HTMLCanvasElement>('[data-fm-field]');
   if (field) initFmField(field);
-
-  const lg = document.querySelector<HTMLElement>('[data-ledger]');
-  if (lg) initLedger(lg);
 
   const mount = (root: ParentNode): void => {
     try {

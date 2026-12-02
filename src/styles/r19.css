@@ -69,7 +69,7 @@ body.fm {
   background: var(--p0);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -122,12 +122,7 @@ body.fm {
   width: 100%;
   height: 100%;
   display: block;
-  cursor: none;
-}
-@media (hover: none) {
-  .fm-field {
-    cursor: auto;
-  }
+  cursor: crosshair;
 }
 
 .fm-chrome {
@@ -177,7 +172,7 @@ body.rel-open .fm-chrome {
 .fm-pill__tag,
 .fm-pill__r {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -325,7 +320,7 @@ body.rel-open .fm-pill {
   flex-direction: column;
   gap: 2px;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   line-height: 1.1;
   white-space: nowrap;
@@ -347,7 +342,7 @@ body.rel-open .fm-pill {
   opacity: 1;
 }
 .fm-pill__tag {
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   color: var(--mute);
   padding-right: 14px;
@@ -373,7 +368,7 @@ body.rel-open .fm-pill {
   align-items: center;
   gap: 6px;
   flex: none;
-  font-size: 11px;
+  font-size: 12px;
 }
 .fm-pill__r span {
   display: inline-block;
@@ -451,8 +446,20 @@ body.rel-open .fm-pill {
   .fm-pass__line {
     left: -16px;
   }
+  /* phones keep the three links: a quiet row under the lockup */
+  .fm-top {
+    flex-wrap: wrap;
+  }
   .fm-nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .fm-nav a span {
     display: none;
+  }
+  .fm-hero__h {
+    font-size: min(46px, 10.6vw);
   }
   .fm-wm {
     height: 12px;
@@ -558,7 +565,7 @@ body.rel-open .fm-pill {
 }
 .rec-meta {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--mute);
@@ -577,7 +584,7 @@ body.rel-open .fm-pill {
   gap: 4px;
   padding-left: calc(var(--ix) + 220px);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   color: rgba(20, 20, 19, 0.22);
   white-space: nowrap;
@@ -603,7 +610,7 @@ body.rel-open .fm-pill {
   background: var(--ink);
   color: var(--p0);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   opacity: 0;
   pointer-events: none;
@@ -622,7 +629,7 @@ body.rel-open .fm-pill {
   gap: 10px;
   padding: 8px 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
@@ -668,7 +675,7 @@ body.rel-open .fm-pill {
   width: 22px;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--mute);
   font-variant-numeric: tabular-nums;
@@ -802,7 +809,7 @@ body.rel-open .fm-pill {
   top: 0;
   writing-mode: vertical-rl;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   color: var(--mute);
   opacity: 0;
@@ -818,7 +825,7 @@ body.rel-open .fm-pill {
 }
 .rec-kit__l {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -887,7 +894,7 @@ body.rel-open .fm-pill {
   align-items: center;
   margin: 0 0 clamp(32px, 4vw, 56px);
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mute);
@@ -990,7 +997,7 @@ body.rel-open .fm-pill {
   background: var(--ink);
   color: var(--p0) !important;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -1042,7 +1049,7 @@ body.rel-open .fm-pill {
   padding: 12px var(--edge);
   border-top: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mute);
@@ -1260,7 +1267,7 @@ body.rel-open .fm-pill {
   cursor: pointer;
   padding: 10px 16px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1309,7 +1316,7 @@ body.rel-open .fm-pill {
 .rs-k2 {
   margin: 0;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mute);
@@ -1349,7 +1356,7 @@ body.rel-open .fm-pill {
 .rs-posts__m,
 .rs-posts__r {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--mute);
@@ -1396,7 +1403,7 @@ body.rel-open .fm-pill {
 }
 .rs-areas span {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   color: var(--mute);
 }
@@ -1729,4 +1736,15 @@ body.fm-doc {
   .rec-kit:hover .rec-kit__l b::after {
     animation: none !important;
   }
+}
+
+/* Focus rings stay monochrome: ink on paper, bone on carbon (never the old amber) */
+body.fm :focus-visible,
+body.fm-doc :focus-visible,
+body.fm a:focus-visible,
+body.fm button:focus-visible,
+body.fm-doc a:focus-visible,
+body.fm-doc button:focus-visible {
+  /* an older global rule forces amber with !important; outrank it here only */
+  outline-color: currentColor !important;
 }

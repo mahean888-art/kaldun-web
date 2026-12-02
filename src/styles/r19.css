@@ -446,14 +446,11 @@ body.rel-open .fm-pill {
   .fm-pass__line {
     left: -16px;
   }
-  /* phones keep the three links: a quiet row under the lockup */
-  .fm-top {
-    flex-wrap: wrap;
-  }
+  /* phones keep every link: a quiet two-by-two grid under the lockup */
   .fm-nav {
-    width: 100%;
-    justify-content: space-between;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
   }
   .fm-nav a span {
     display: none;
@@ -1794,5 +1791,30 @@ body.fm-doc button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .tk i {
     transition: none;
+  }
+}
+
+/* Header links never break inside a label; below 900px they take their own row */
+.fm-nav a {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .fm-top {
+    flex-wrap: wrap;
+  }
+  .fm-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+/* tablets: the pill sits above the footer row instead of over the © line */
+@media (min-width: 681px) and (max-width: 960px) and (min-height: 760px) {
+  .fm-pill {
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  .fm-bot__n {
+    display: none;
   }
 }

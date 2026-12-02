@@ -16,22 +16,29 @@ import { prefersReducedMotion } from '../lib/prefers';
 
 type Metric = readonly [code: string, lo: string, hi: string, val: string, spread: string, hit: boolean];
 
+// Each tag names a real system or place and how far ahead the call was made.
+// Figures are illustrative but kept in believable ranges for each system:
+// rates in %, Fedwire in $tn/day, grid load in GW, GPU rental in $/hr,
+// EPEX day-ahead in EUR/MWh, strait and canal transits per day, the Baltic Dry Index.
 const METRICS: readonly Metric[] = [
-  ['W1 · RES', '404', '421', '412.4', '±8.5', true],
-  ['W1 · LIQ', '91', '98', '94.6', '±3.5', true],
-  ['W1 · RED', '2.6', '4.3', '3.4', '±0.8', true],
-  ['W1 · COL', '104', '113', '108.2', '±4.5', true],
-  ['W1 · STL', '0.9', '1.6', '1.2', '±0.3', true],
-  ['W2 · GRD', '57', '66', '61.8', '±4.5', true],
-  ['W2 · CMP', '84', '93', '88.4', '±4.5', true],
-  ['W2 · CAP', '78', '89', '90.2', '±5.5', false],
-  ['W2 · INT', '12', '18', '14.6', '±3.0', true],
-  ['W2 · RSV', '16', '23', '19.2', '±3.5', true],
-  ['W3 · FRT', '1920', '2160', '2,040', '±120', true],
-  ['W3 · STR', '42', '53', '47.0', '±5.5', true],
-  ['W3 · CRG', '298', '340', '318', '±21', true],
-  ['W3 · LOC', '5.8', '7.9', '8.2', '±1.0', false],
-  ['W3 · MRG', '10.8', '14.2', '12.4', '±1.7', true],
+  // money
+  ['T-BILLS +1Q', '3.4', '3.9', '3.62', '±0.25', true],
+  ['REPO +1D', '3.58', '3.66', '3.61', '±0.04', true],
+  ['FEDWIRE +1D', '4.2', '4.9', '4.6', '±0.35', true],
+  ['DXY +1W', '96.8', '100.4', '98.7', '±1.8', true],
+  ['BUNDS +1Q', '2.4', '2.9', '2.66', '±0.25', true],
+  // power and compute
+  ['ERCOT +6H', '57', '66', '61.8', '±4.5', true],
+  ['PJM +1D', '128', '141', '134.6', '±6.5', true],
+  ['GPU-HR +1W', '2.10', '2.60', '2.34', '±0.25', true],
+  ['CAISO +1H', '24', '29', '30.2', '±2.5', false],
+  ['EPEX +1D', '72', '96', '84.3', '±12', true],
+  // trade
+  ['HORMUZ +3D', '98', '112', '104', '±7', true],
+  ['MALACCA +3D', '241', '268', '255', '±13', true],
+  ['SUEZ +1W', '31', '42', '36', '±5.5', true],
+  ['PANAMA +1W', '32', '38', '39', '±3', false],
+  ['BDI +1M', '1480', '1760', '1,612', '±140', true],
 ];
 
 // the mark: two broken rings (the record, the future) joined by the run
@@ -172,6 +179,19 @@ export function initFmField(cv: HTMLCanvasElement): void {
     }
   };
 
+  const drawTag = (tag: string, x: number, y: number, alpha: number): void => {
+    const cut = tag.lastIndexOf(' ');
+    const name = cut > 0 ? tag.slice(0, cut) : tag;
+    const ahead = cut > 0 ? tag.slice(cut + 1) : '';
+    cx.font = FN;
+    cx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+    cx.fillText(name, x, y);
+    if (ahead) {
+      cx.fillStyle = `rgba(255,255,255,${(alpha * 0.55).toFixed(3)})`;
+      cx.fillText(ahead, x + cx.measureText(name).width + 6, y);
+    }
+  };
+
   const resolveCell = (c: Cell, ox: number, oy: number): void => {
     if (c.s) return;
     c.s = 1;
@@ -254,9 +274,7 @@ export function initFmField(cv: HTMLCanvasElement): void {
       cx.fillStyle = `rgba(255,255,255,${(0.58 * a).toFixed(3)})`;
       cx.fillText(c.k[3], c.x, base);
       if (t >= E) {
-        cx.font = FN;
-        cx.fillStyle = `rgba(255,255,255,${(0.32 * a).toFixed(3)})`;
-        cx.fillText(c.k[0], c.x, base - 15);
+        drawTag(c.k[0], c.x, base - 15, 0.32 * a);
       }
     }
 
@@ -370,10 +388,8 @@ export function initFmField(cv: HTMLCanvasElement): void {
 
       const base = c.y + 4;
       if (c.s) {
-        // Domain & horizon tag above calibrated actual
-        cx.font = FN;
-        cx.fillStyle = `rgba(255,255,255,${(0.32 + 0.22 * c.f).toFixed(3)})`;
-        cx.fillText(c.k[0], c.x, base - 15);
+        // the system, then how far ahead the call was made
+        drawTag(c.k[0], c.x, base - 15, 0.4 + 0.22 * c.f);
 
         // Calibrated figure
         cx.font = FM;
@@ -389,6 +405,8 @@ export function initFmField(cv: HTMLCanvasElement): void {
         if (c.f > 0.02) {
           const p = easeOut(1 - c.f);
           cx.font = FS;
+          const rx = c.x + wVal + 15 + p * 10;
+          if (rx + cx.measureText(c.k[4]).width > W - M + 4) continue; // no room at the edge
           cx.fillStyle = `rgba(255,255,255,${(0.42 * c.f).toFixed(3)})`;
           cx.fillText(c.k[4], c.x + wVal + 15 + p * 10, base); // fades sideways, clear of the tag above
         }

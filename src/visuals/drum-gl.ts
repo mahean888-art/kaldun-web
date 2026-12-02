@@ -95,12 +95,12 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
     g.textBaseline = 'alphabetic';
     // the date: weekday and month over the day number
     g.font = `500 ${Math.round(12 * k)}px "IBM Plex Mono", monospace`;
-    g.fillStyle = isAsof ? '#C76E00' : known ? '#6f6a62' : 'rgba(111,106,98,0.42)';
+    g.fillStyle = isAsof ? (getComputedStyle(document.body).getPropertyValue('--asof-t').trim() || '#C76E00') : known ? '#6f6a62' : 'rgba(111,106,98,0.42)';
     g.fillText(`${isAsof ? 'As of · ' : ''}${WK[date.getDay()]} · ${MON[date.getMonth()]}`.toUpperCase(), pad, by - 32 * k);
     g.fillStyle = known ? '#1d1a16' : 'rgba(29,26,22,0.24)';
     g.font = `400 ${Math.round(30 * k)}px Geist, Helvetica, Arial, sans-serif`;
     g.fillText(String(date.getDate()), pad, by - 2 * k);
-    if (isAsof) { g.fillStyle = '#E88A00'; g.fillRect(0, 0, 4 * k, rh); }
+    if (isAsof) { g.fillStyle = getComputedStyle(document.body).getPropertyValue('--asof').trim() || '#E88A00'; g.fillRect(0, 0, 4 * k, rh); }
     // the panels: a title, then the figures, bottom-aligned
     const nP = Math.max(1, Math.min(PANELS.length, Math.floor((texW - gut) / (230 * k))));
     const pw = (texW - gut - pad) / nP;
@@ -123,7 +123,7 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
       for (let l = 0; l < lines; l++) for (let cI = 0; cI < cols; cI++) {
         const v = r();
         const lit = r() < 0.045;
-        g.fillStyle = lit ? '#C76E00' : v < 0.1 ? '#9a948a' : '#2a2620';
+        g.fillStyle = lit ? (getComputedStyle(document.body).getPropertyValue('--asof-t').trim() || '#C76E00') : v < 0.1 ? '#9a948a' : '#2a2620';
         const n = v < 0.5 ? (v * 900 + 10).toFixed(1) : String(Math.round(v * 99));
         g.fillText(n, x0 + 12 * k + cI * ((pw - 24 * k) / cols), top + (16 + l * 15) * k);
       }

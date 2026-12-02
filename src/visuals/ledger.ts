@@ -22,7 +22,7 @@ const G: Group[] = [
 const REG = ['AM', 'EU', 'AS'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const A = 0.4; // drum curvature
+let A = 0.32; // drum curvature
 const TICK = '<svg class="lg__mk" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 4.6l2.2 2.2L8 1.8"/></svg>';
 const RING = '<svg class="lg__mk" viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.3"/></svg>';
 
@@ -53,6 +53,9 @@ export function initLedger(root: HTMLElement): void {
   const pause = document.querySelector<HTMLButtonElement>('[data-lg-pause]');
   keys?.removeAttribute('hidden');
   pause?.removeAttribute('hidden');
+  /** the record covers the home: stop rolling while it is open */
+  let away = false;
+  root.addEventListener('fm:away', ((e: CustomEvent<boolean>) => { away = e.detail; if (!away) { last = 0; } }) as EventListener);
 
   const reduce = prefersReducedMotion();
   let mode: 'run' | 'rewind' | 'now' | 'hold' = reduce ? 'now' : 'run';
@@ -65,33 +68,24 @@ export function initLedger(root: HTMLElement): void {
   const dateOf = (k: number): Date => { const d = new Date(day0); d.setDate(d.getDate() + k); return d; };
 
   const rows = new Map<string, Row>();
+  // a row is a day: its date, then one cell per figure (metric × region)
   const make = (strip: HTMLElement, key: string): Row => {
     const el = document.createElement('div');
-    el.className = 'lg__row lg__cols';
-    const lab = document.createElement('div');
-    lab.className = 'lg__date';
-    lab.innerHTML = '<span class="lg__tag"></span><span class="lg__d"><b></b><em></em></span>';
-    el.appendChild(lab);
-    const vals: HTMLElement[] = [];
-    G.forEach((g) => {
-      const c = document.createElement('div');
-      c.className = 'lg__g' + (g.hide ? ' lg__opt' : '');
-      c.innerHTML = `<p class="lg__gn">${g.n}</p>` + REG.map((r) => `<p class="lg__v"><span class="lg__r">${r}</span><span class="lg__t"></span></p>`).join('');
-      c.querySelectorAll<HTMLElement>('.lg__v').forEach((v) => vals.push(v));
-      el.appendChild(c);
-    });
+    el.className = 'lg__row';
+    el.innerHTML = '<p class="lg__date"><span class="lg__tag"></span><span class="lg__d"></span></p>'
+      + G.map((g, gi) => REG.map((r, s) => `<p class="lg__c k${gi} r${s}"><span class="lg__cl">${g.n} ${r}</span><span class="lg__t"></span></p>`).join('')).join('');
     strip.appendChild(el);
-    const row = { el, tag: lab.querySelector<HTMLElement>('.lg__tag')!, vals, key };
+    const row = { el, tag: el.querySelector<HTMLElement>('.lg__tag')!, vals: Array.from(el.querySelectorAll<HTMLElement>('.lg__t')), key };
     rows.set(key, row);
     return row;
   };
   const fill = (row: Row, j: number, future: boolean, u: number): void => {
     const d = dateOf(j);
-    row.el.querySelector('.lg__d b')!.textContent = String(d.getDate());
-    row.el.querySelector('.lg__d em')!.textContent = MON[d.getMonth()]!;
-    row.vals.forEach((v, i) => {
+    const ds = `${d.getDate()} ${MON[d.getMonth()]}`;
+    const dEl = row.el.querySelector<HTMLElement>('.lg__d')!;
+    if (dEl.textContent !== ds) dEl.textContent = ds;
+    row.vals.forEach((t, i) => {
       const gi = Math.floor(i / 3), s = i % 3, k = cell(j, gi, s);
-      const t = v.querySelector<HTMLElement>('.lg__t')!;
       if (!future) {
         const html = fmt(gi, k.x) + (k.hit ? TICK : RING);
         if (t.innerHTML !== html) t.innerHTML = html;
@@ -100,13 +94,16 @@ export function initLedger(root: HTMLElement): void {
       let lo: number, hi: number;
       if (u >= 1) { const hw = k.hw * (0.75 + 0.25 * Math.min(u, 4)); lo = k.c - hw; hi = k.c + hw; }
       else { const e = 1 - u, q = e * e * (3 - 2 * e); lo = (k.c - k.hw) + (k.x - (k.c - k.hw)) * q; hi = (k.c + k.hw) + (k.x - (k.c + k.hw)) * q; }
-      t.textContent = u < 0.06 ? fmt(gi, k.x) : `${fmt(gi, lo)}–${fmt(gi, hi)}`;
+      const txt = u < 0.06 ? fmt(gi, k.x) : `${fmt(gi, lo)}–${fmt(gi, hi)}`;
+      if (t.textContent !== txt) t.textContent = txt;
     });
   };
 
   const measure = (): void => {
     HB = past.clientHeight;
-    RH = parseFloat(getComputedStyle(root).getPropertyValue('--lg-rh')) || 104;
+    const cs = getComputedStyle(root);
+    RH = parseFloat(cs.getPropertyValue('--lg-rh')) || 46;
+    A = parseFloat(cs.getPropertyValue('--lg-a')) || 0.32;
   };
 
   const render = (): void => {
@@ -120,6 +117,7 @@ export function initLedger(root: HTMLElement): void {
       const S = e >= 0 ? Math.max(0.05, Math.cos(Math.min(1.5, A * (e + 0.5)))) : 1;
       row.el.style.transform = `translateY(${(HB - yb - RH).toFixed(2)}px) scaleY(${S.toFixed(3)})`;
       row.el.style.transformOrigin = '50% 100%';
+      row.el.style.opacity = j >= P ? '1' : Math.max(0.3, 0.86 - 0.17 * (e - 1)).toFixed(3);
       const wd = WD[dateOf(j).getDay()]!;
       row.tag.textContent = (j > P ? 'Arriving · ' : j === P ? 'Now · ' : `T−${P - j} · `) + wd;
       row.el.classList.toggle('is-now', j >= P);
@@ -136,7 +134,8 @@ export function initLedger(root: HTMLElement): void {
       const S = dd >= 0 ? Math.max(0.05, Math.cos(Math.min(1.5, A * (dd + 0.5)))) : 1;
       row.el.style.transform = `translateY(${y.toFixed(2)}px) scaleY(${S.toFixed(3)})`;
       row.el.style.transformOrigin = '50% 0%';
-      row.tag.textContent = `T+${j - P} · ${WD[dateOf(j).getDay()]!} · Range`;
+      row.el.style.opacity = Math.max(0.3, 1 - 0.16 * Math.max(0, u - 1)).toFixed(3);
+      row.tag.textContent = `T+${j - P} · ${WD[dateOf(j).getDay()]!}`;
       fill(row, j, true, u);
     }
     for (const [k, r] of rows) if (!seen.has(k)) { r.el.remove(); rows.delete(k); }
@@ -156,6 +155,7 @@ export function initLedger(root: HTMLElement): void {
     const dt = last ? Math.min(64, ts - last) : 16;
     last = ts;
     const f0 = f;
+    if (away) { raf = requestAnimationFrame(loop); return; }
     if (!drag && !paused) {
       if (reduce) {
         acc += dt;

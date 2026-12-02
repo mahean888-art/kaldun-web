@@ -63,7 +63,8 @@ export async function engrave(cv: HTMLCanvasElement, lit: boolean): Promise<void
   const d = ag.getImageData(0, 0, w, h).data;
   const g = cv.getContext('2d')!;
   g.clearRect(0, 0, W, H);
-  g.fillStyle = lit ? '#E88A00' : '#221e19';
+  const css = getComputedStyle(cv);
+  g.fillStyle = lit ? (css.getPropertyValue('--lit').trim() || '#E88A00') : (css.getPropertyValue('--ink-dot').trim() || '#221e19');
   const dot = cell - (lit ? 0 : Math.max(0.5, dpr * 0.4));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4, R = d[i]!, G = d[i + 1]!, B = d[i + 2]!;

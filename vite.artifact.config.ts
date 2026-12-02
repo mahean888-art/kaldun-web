@@ -16,7 +16,7 @@ export default defineConfig({
     cssCodeSplit: false,
     target: 'es2020',
     lib: {
-      entry: 'src/pages/dk.ts',
+      entry: 'src/pages/fm.ts',
       formats: ['iife'],
       name: 'KaldunArtifact',
       fileName: () => 'kaldun.js',

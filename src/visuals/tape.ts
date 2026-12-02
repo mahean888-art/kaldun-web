@@ -11,7 +11,8 @@
  */
 import { prefersReducedMotion } from '../lib/prefers';
 
-const AMBER = '255,179,63';
+/** the phosphor: amber by default; a page can set --phos (r,g,b) on the transport */
+let AMBER = '255,179,63';
 const NS = 'http://www.w3.org/2000/svg';
 
 function seeded(seed: number): () => number {
@@ -51,6 +52,8 @@ export function initTape(root: HTMLElement): void {
   const keys = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tc-key]'));
   const caps = Array.from(root.querySelectorAll<HTMLElement>('[data-tc-cap]'));
   const scope = root.querySelector<HTMLCanvasElement>('.tc__scope canvas');
+  const phos = getComputedStyle(root).getPropertyValue('--phos').trim();
+  if (phos) AMBER = phos;
   const reels = root.querySelector<SVGSVGElement>('.tc__reels');
   const counter = root.querySelector<HTMLElement>('[data-tc-count]');
   const scopeLab = root.querySelector<HTMLElement>('[data-tc-lab]');

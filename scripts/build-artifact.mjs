@@ -49,6 +49,7 @@ async function findOne(dir, ext) {
 const main = async () => {
   const html = await readFile(join(DIST, PAGE), 'utf8');
   const body = BODY_RE.exec(html)?.[1];
+  const bodyClass = /<body[^>]*class="([^"]*)"/.exec(html)?.[1] ?? '';
   const title = TITLE_RE.exec(html)?.[1]?.trim();
   if (!body || !title) throw new Error(`could not parse ${PAGE}`);
 
@@ -60,9 +61,10 @@ const main = async () => {
     shell = shell.replace(new RegExp(`(?:\\./|/)?${name.replace('.', '\\.')}`, 'g'), data);
   }
 
-  // The Journal lives on the site; the single file links to it there.
-  shell = shell.split('href="/journal/').join('target="_blank" rel="noopener" href="https://foresightmachines.com/journal/');
-  shell = shell.split('href="/discuss/"').join('target="_blank" rel="noopener" href="https://foresightmachines.com/discuss/"');
+  // The other pages live on the site; the single file links to them there.
+  shell = shell.replace(/href="\/([^"#][^"]*)"/g, 'target="_blank" rel="noopener" href="https://foresightmachines.com/$1"');
+  // The page's own body class travels with it, set before anything renders.
+  if (bodyClass) shell = `<script>(function () { var c = ${JSON.stringify(bodyClass)}; var s = function () { document.body.className = c; }; if (document.body) s(); else document.addEventListener('DOMContentLoaded', s); })();</script>\n` + shell;
 
   const cssPath = await findOne(OUT_DIR, '.css');
   const jsPath = await findOne(OUT_DIR, '.js');

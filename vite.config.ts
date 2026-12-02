@@ -6,6 +6,8 @@ const footer = (): Plugin => ({
   name: 'fm-footer',
   transformIndexHtml: (html) =>
     html
+      .replace('<!-- @dkhead -->', readFileSync('src/partials/dk-head.html', 'utf8'))
+      .replace('<!-- @dkfoot -->', readFileSync('src/partials/dk-foot.html', 'utf8'))
       .replace('<!-- @footer -->', readFileSync('src/partials/footer.html', 'utf8'))
       .replace('<!-- @film -->', readFileSync('src/partials/film.svg', 'utf8'))
       .replace('<!-- @proving -->', readFileSync('src/partials/proving.html', 'utf8'))
@@ -28,6 +30,12 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: 'index.html',
+        classic: 'classic/index.html',
+        mission: 'mission/index.html',
+        how: 'how-it-works/index.html',
+        worlds: 'worlds/index.html',
+        blog: 'blog/index.html',
+        join: 'join/index.html',
         journal: 'journal/index.html',
         manifesto: 'journal/the-future-should-be-engineered-with-foresight/index.html',
         discuss: 'discuss/index.html',

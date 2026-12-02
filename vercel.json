@@ -74,6 +74,16 @@
       "source": "/journal/introducing-foresight-machines/",
       "destination": "/journal/the-future-should-be-engineered-with-foresight/",
       "permanent": true
+    },
+    {
+      "source": "/journal",
+      "destination": "/blog/",
+      "permanent": false
+    },
+    {
+      "source": "/journal/",
+      "destination": "/blog/",
+      "permanent": false
     }
   ]
 }

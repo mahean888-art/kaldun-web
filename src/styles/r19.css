@@ -1818,3 +1818,65 @@ body.fm-doc button:focus-visible {
     display: none;
   }
 }
+
+/* the manifesto's pull quote: no decoration above it */
+.rel .man__sec .man__pull p::before,
+.fm-doc .man__sec .man__pull p::before {
+  content: none;
+}
+
+/* Mission close: the statement and the three-way comparison share one row */
+.rec .mx-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: end;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.rec .mx-row .rs-k {
+  margin-top: 0;
+}
+.rec .mx-row .mx__plaque {
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rec .mx-row .mx__plaque li,
+.rec .mx-row .mx__plaque li + li {
+  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.4fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+  border-left: 0;
+}
+.rec .mx-row .mx__plaque li + li {
+  border-top: 1px solid var(--line);
+}
+.rec .mx-row .mx__plaque b {
+  font-size: clamp(22px, 1.9vw, 28px);
+}
+@media (max-width: 1023px) {
+  .rec .mx-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (max-width: 560px) {
+  .rec .mx-row .mx__plaque li,
+  .rec .mx-row .mx__plaque li + li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+.rec .mx-row .mx__plaque .eng {
+  white-space: nowrap;
+}
+.rec .mx-row .mx__plaque li,
+.rec .mx-row .mx__plaque li + li {
+  grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.3fr);
+}
+@media (max-width: 560px) {
+  .rec .mx-row .mx__plaque li,
+  .rec .mx-row .mx__plaque li + li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

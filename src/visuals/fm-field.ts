@@ -41,10 +41,10 @@ const METRICS: readonly Metric[] = [
   ['BDI +1M', '1480', '1760', '1,612', '±140', true],
 ];
 
-// the mark: two broken rings (the record, the future) joined by the run
+// the mark: the record and the future (broken rings) on one line, with the now between them
 const MARK_W = 102;
 const MARK_H = 30;
-const MARK = new Path2D('M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55Z');
+const MARK = new Path2D('M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55ZM51 10.4A4.6 4.6 0 1 0 51 19.6A4.6 4.6 0 1 0 51 10.4Z');
 
 type Cell = {
   x: number;

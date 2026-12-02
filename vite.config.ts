@@ -12,7 +12,7 @@ const homeAt = (html: string): { html: string; isSection: boolean } => {
   const fullTitle = `${title} · Foresight Machines`;
   const out = readFileSync('index.html', 'utf8')
     .replace('<body class="fm">', `<body class="fm panel-open" data-open="${at}">`)
-    .replace('<title>Foresight Machines</title>', `<title>${fullTitle}</title>`)
+    .replace('<title>Foresight Machines · Foresight infrastructure for the financial and physical world</title>', `<title>${fullTitle}</title>`)
     .replace('<meta name="theme-color" content="#141413" />', '<meta name="theme-color" content="#F4F2EE" />')
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1https://foresightmachines.com${url}$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1https://foresightmachines.com${url}$2`)

@@ -192,7 +192,8 @@ export function initTape(root: HTMLElement): void {
       }
       g.stroke();
       if (m >= 60) text('The change that holds', X(60), Y(held[60]!) - 14, 1, 'right');
-      const roles = ['Treasury', 'Risk', 'Operations', 'Counterparty'];
+      // everyone who reacts, across the three worlds and the rules over them
+      const roles = ['Counterparties', 'Grid operators', 'Carriers', 'Regulators'];
       roles.forEach((r, i) => {
         const on = Math.floor(t * 2.2) % roles.length === i;
         glow(on ? 1 : 0.35, 1, on ? 10 : 0);
@@ -205,20 +206,24 @@ export function initTape(root: HTMLElement): void {
   };
 
   const drawModel = (t: number): void => {
-    const srcs = ['Ledgers', 'Contracts', 'Market data', 'Rules', 'Flows', 'Filings'];
+    // what the three worlds actually run on: money, power, trade, and the rules
+    const srcs = ['Ledgers', 'Contracts', 'Market data', 'Grid telemetry', 'Vessel tracks', 'Rules & filings'];
     const narrow = SW < 440;
     const bw = narrow ? Math.min(124, SW * 0.42) : Math.min(170, SW * 0.3);
     const bx = narrow ? SW - bw / 2 - 12 : SW * 0.66;
     const by = SH / 2, bh = 62;
+    g.font = '500 12px "IBM Plex Mono", monospace';
+    const labelW = Math.max(...srcs.map((s) => g.measureText(s.toUpperCase()).width));
     srcs.forEach((s, i) => {
       const y = 30 + (i * (SH - 60)) / (srcs.length - 1);
       const lit = ease(t * 1.4 - i * 0.22);
       text(s, 20, y + 4, 0.35 + 0.6 * lit);
-      const sx = narrow ? 112 : 120, ex = bx - bw / 2;
+      const sx = 20 + labelW + 14, ex = bx - bw / 2;
       glow(0.18 + 0.4 * lit, 1, 0);
       g.beginPath();
       g.moveTo(sx, y);
-      g.bezierCurveTo(sx + 80, y, ex - 80, by, ex, by);
+      const k = Math.min(80, (ex - sx) * 0.45); // curves scale to the room they have
+      g.bezierCurveTo(sx + k, y, ex - k, by, ex, by);
       g.stroke();
       const u = (t * 0.45 + i * 0.17) % 1;
       const x = sx + (ex - sx) * u, yy = y + (by - y) * (u * u * (3 - 2 * u));

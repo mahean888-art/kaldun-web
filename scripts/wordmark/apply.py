@@ -27,7 +27,7 @@ for i, page in enumerate(PAGES):
 p = os.path.join(ROOT, 'src/partials/footer.html')
 s = open(p).read()
 x0 = 214
-MARK = ('<g transform="translate(0 26) scale(1.6)" fill="currentColor"><path d="M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55Z"/></g>')
+MARK = ('<g transform="translate(0 26) scale(1.6)" fill="currentColor"><path d="M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55ZM51 10.4A4.6 4.6 0 1 0 51 19.6A4.6 4.6 0 1 0 51 10.4Z"/></g>')
 layers = ''
 for cls, tag, dx in (('fc-hi', 'hi', 2.4), ('fc-sh', 'sh', -2.0), ('fc-face', 'fa', 0)):
     w, inner = dune.svg_inner(f'fmc-{tag}-{{FID}}', 'currentColor', 12)

@@ -8,6 +8,7 @@ import { initDrum } from '../visuals/drum';
 import { tickRuler, fracIndex } from './ticks';
 
 const EO = 'cubic-bezier(0.75, 0, 0.15, 1)';
+const HOME_TITLE = 'Foresight Machines · Foresight infrastructure for the financial and physical world';
 /** focus for screen readers without drawing a ring on a pointer-opened sheet */
 const QUIET = { preventScroll: true, focusVisible: false } as FocusOptions;
 const MANIFESTO_URL = '/journal/the-future-should-be-engineered-with-foresight/';
@@ -133,7 +134,7 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
   let relMounted = false;
   let relSrc: HTMLElement | null = null;
   let relPrevUrl = '/';
-  let relPrevTitle = 'Foresight Machines';
+  let relPrevTitle = HOME_TITLE;
 
   const isRowNav = (): boolean => getComputedStyle(nav).flexDirection === 'row';
 
@@ -339,7 +340,7 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
     scrim?.classList.remove('on');
     document.body.classList.remove('panel-open');
     if (push && location.pathname !== '/') hist('push', {}, '/');
-    document.title = 'Foresight Machines';
+    document.title = HOME_TITLE;
 
     const finish = (): void => {
       busy = false;

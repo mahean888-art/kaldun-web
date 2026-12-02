@@ -5,8 +5,11 @@
  */
 import { prefersReducedMotion } from '../lib/prefers';
 import { initDrum } from '../visuals/drum';
+import { tickRuler, fracIndex } from './ticks';
 
 const EO = 'cubic-bezier(0.75, 0, 0.15, 1)';
+/** focus for screen readers without drawing a ring on a pointer-opened sheet */
+const QUIET = { preventScroll: true, focusVisible: false } as FocusOptions;
 const MANIFESTO_URL = '/journal/the-future-should-be-engineered-with-foresight/';
 
 const hist = (kind: 'push' | 'replace', state: unknown, url: string): void => {
@@ -22,7 +25,6 @@ const PATHS: Record<string, string> = {
   worlds: '/worlds/',
   work: '/discuss/',
   blog: '/blog/',
-  join: '/join/',
 };
 const BY_PATH: Record<string, string> = Object.fromEntries(Object.entries(PATHS).map(([k, v]) => [v, k]));
 BY_PATH['/journal/'] = 'blog';
@@ -33,7 +35,6 @@ const TITLES: Record<string, string> = {
   worlds: 'Worlds',
   work: 'Work with us',
   blog: 'Blog',
-  join: 'Join',
 };
 
 const TABS: Record<string, { h: string; p: string; label: string; topic: string; hash: string }> = {
@@ -113,8 +114,8 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
   const bar = rec.querySelector<HTMLElement>('[data-rec-bar]')!;
   const meta = rec.querySelector<HTMLElement>('[data-rec-meta]');
   const nav = rec.querySelector<HTMLElement>('[data-rec-ix]')!;
-  const rail = rec.querySelector<HTMLElement>('[data-rail]');
   const links = Array.from(rec.querySelectorAll<HTMLAnchorElement>('.rec-ix a[data-go]'));
+  const ruler = tickRuler(nav, links);
   const secs = Array.from(rec.querySelectorAll<HTMLElement>('[data-rs]'));
 
   let open = false;
@@ -199,24 +200,11 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
       onIdx = secs.length - 1;
     }
 
-    // Piecewise rail progress: aligns 1:1 with links 01..06
-    if (rail && secs.length > 1) {
-      let p = 0;
+    // The index ruler glides with the scroll: 0 at Mission, 1 at How it works ...
+    {
       const curY = sc.scrollTop + Math.min(120, sc.clientHeight * 0.18);
-      const maxScroll = Math.max(1, sc.scrollHeight - sc.clientHeight);
-      if (curY >= maxScroll - 4) {
-        p = 1;
-      } else {
-        let seg = 0;
-        for (let i = 0; i < tops.length - 1; i++) {
-          if (curY >= tops[i]!) seg = i;
-        }
-        const t0 = tops[seg]!;
-        const t1 = seg < tops.length - 1 ? tops[seg + 1]! : maxScroll;
-        const frac = t1 > t0 ? Math.max(0, Math.min(1, (curY - t0) / (t1 - t0))) : 0;
-        p = (seg + frac) / (secs.length - 1);
-      }
-      rail.style.transform = `scaleY(${Math.max(0, Math.min(1, p)).toFixed(4)})`;
+      const atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6;
+      ruler.set(fracIndex(tops, curY, atEnd));
     }
 
     if (jumpingTo) {
@@ -318,7 +306,7 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
         sc.scrollTop = sectionTop(at);
         sync();
       });
-      rec.querySelector<HTMLElement>('.rec-x')?.focus({ preventScroll: true });
+      rec.querySelector<HTMLElement>('.rec-x')?.focus(QUIET);
       return;
     }
 
@@ -336,7 +324,7 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
     anim.onfinish = () => {
       busy = false;
       rec.style.clipPath = 'none';
-      rec.querySelector<HTMLElement>('.rec-x')?.focus({ preventScroll: true });
+      rec.querySelector<HTMLElement>('.rec-x')?.focus(QUIET);
       if (at && at !== 'mission') {
         jumpTo(at, true);
       } else {
@@ -379,7 +367,8 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
     anim.onfinish = finish;
   };
 
-  // ---- In-place Monograph overlay (#manifesto-modal) ----
+  // ---- In-place manifesto overlay (#manifesto-modal) ----
+  let relRuler: ReturnType<typeof tickRuler> | null = null;
   const syncRelToc = (): void => {
     if (!relOpen || !rel || !relSc) return;
     const tocLinks = Array.from(rel.querySelectorAll<HTMLAnchorElement>('[data-rel-sec]'));
@@ -393,6 +382,15 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
       }
     }
     tocLinks.forEach((a) => a.classList.toggle('is-on', a.dataset['relSec'] === active));
+    if (tocLinks.length) {
+      relRuler ??= tickRuler(rel.querySelector<HTMLElement>('[data-rel-toc]')!, tocLinks);
+      const base = relSc.getBoundingClientRect().top;
+      const tops = tocLinks.map((a) => {
+        const sec = rel.querySelector<HTMLElement>(`#${CSS.escape(a.dataset['relSec']!)}`);
+        return sec ? relSc.scrollTop + sec.getBoundingClientRect().top - base : 0;
+      });
+      relRuler.set(fracIndex(tops, y, relSc.scrollTop + relSc.clientHeight >= relSc.scrollHeight - 6));
+    }
   };
 
   const openManifesto = (srcEl: HTMLElement | null, push = true): void => {
@@ -418,7 +416,7 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
 
     if (reduce || !srcEl) {
       rel.classList.add('in');
-      rel.querySelector<HTMLElement>('[data-rel-close]')?.focus({ preventScroll: true });
+      rel.querySelector<HTMLElement>('[data-rel-close]')?.focus(QUIET);
       return;
     }
 
@@ -433,7 +431,7 @@ export function initRecord(onFirstOpen: (rec: HTMLElement) => void): void {
     anim.onfinish = () => {
       relBusy = false;
       rel.style.clipPath = 'none';
-      rel.querySelector<HTMLElement>('[data-rel-close]')?.focus({ preventScroll: true });
+      rel.querySelector<HTMLElement>('[data-rel-close]')?.focus(QUIET);
     };
   };
 

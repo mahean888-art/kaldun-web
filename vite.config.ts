@@ -68,7 +68,6 @@ export default defineConfig({
         how: 'how-it-works/index.html',
         worlds: 'worlds/index.html',
         blog: 'blog/index.html',
-        join: 'join/index.html',
         journal: 'journal/index.html',
         manifesto: 'journal/the-future-should-be-engineered-with-foresight/index.html',
         discuss: 'discuss/index.html',

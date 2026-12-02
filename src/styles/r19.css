@@ -102,8 +102,9 @@ body.fm {
 }
 .fm-mk {
   display: block;
-  width: 24px;
-  height: 24px;
+  height: 16px;
+  width: auto;
+  aspect-ratio: 102 / 30;
   flex: none;
 }
 .fm-wm {
@@ -297,7 +298,7 @@ body.rel-open .fm-pill {
   outline-offset: 4px;
 }
 .fm-pill__spec {
-  width: 44px;
+  width: 62px;
   height: 44px;
   flex: none;
   border-radius: 5px;
@@ -311,8 +312,7 @@ body.rel-open .fm-pill {
   transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .fm-pill__spec .fm-mk {
-  width: 24px;
-  height: 24px;
+  height: 12px;
   flex: none;
 }
 .fm-pill__trace {
@@ -336,7 +336,7 @@ body.rel-open .fm-pill {
   color: var(--white);
 }
 .fm-pill:hover .fm-pill__spec {
-  width: 108px;
+  width: 134px;
 }
 .fm-pill:hover .fm-pill__trace {
   opacity: 1;
@@ -465,8 +465,7 @@ body.rel-open .fm-pill {
     height: 12px;
   }
   .fm-mk {
-    width: 21px;
-    height: 21px;
+    height: 14px;
   }
   .fm-pill {
     bottom: calc(54px + env(safe-area-inset-bottom, 0px));
@@ -476,12 +475,12 @@ body.rel-open .fm-pill {
     justify-content: space-between;
   }
   .fm-pill__spec {
-    width: 38px;
+    width: 52px;
     height: 38px;
     padding: 0 7px;
   }
   .fm-pill:hover .fm-pill__spec {
-    width: 38px;
+    width: 52px;
   }
   .fm-pill__t {
     font-size: 16.5px;
@@ -665,7 +664,7 @@ body.rel-open .fm-pill {
   align-items: baseline;
   gap: 14px;
   height: 39px;
-  padding: 9px 0 9px 18px;
+  padding: 9px 0 9px 46px;
   box-sizing: border-box;
   font-size: 15px;
   color: var(--mute);
@@ -757,8 +756,7 @@ body.rel-open .fm-pill {
   gap: 6px;
 }
 .rec-kit__top .fm-mk {
-  width: 11px;
-  height: 11px;
+  height: 7px;
 }
 .rec-kit__pg b {
   display: block;
@@ -1081,8 +1079,7 @@ body.rel-open .fm-pill {
   color: var(--ink);
 }
 .rec .mx__plaque .fm-mk {
-  width: 15px;
-  height: 15px;
+  height: 10px;
   color: var(--ink);
 }
 
@@ -1109,8 +1106,7 @@ body.rel-open .fm-pill {
     linear-gradient(160deg, #30302d 0%, #1c1c1a 72%);
 }
 .rec .tc__plate .fm-mk {
-  width: 18px;
-  height: 18px;
+  height: 12px;
   color: var(--p0);
 }
 .rec .tc__wm {
@@ -1747,4 +1743,56 @@ body.fm-doc a:focus-visible,
 body.fm-doc button:focus-visible {
   /* an older global rule forces amber with !important; outrank it here only */
   outline-color: currentColor !important;
+}
+
+/* ==========================================================================
+   INDEX RULER: hairline ticks that swell where the reader is
+   ========================================================================== */
+.tk {
+  position: absolute;
+  left: 0;
+  width: 26px;
+  pointer-events: none;
+  color: var(--ink);
+}
+.tk i {
+  position: absolute;
+  left: 0;
+  width: 26px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transform: scaleX(0.36);
+  opacity: 0.32;
+  transition: transform 0.18s linear, opacity 0.18s linear;
+}
+.rec-ix .tk {
+  left: var(--edge);
+}
+.rel .man__toc,
+.fm-doc .man__toc {
+  position: relative;
+}
+.rel .man__toc.has-tk a,
+.fm-doc .man__toc.has-tk a {
+  padding-left: 40px;
+}
+@media (max-width: 1099px) {
+  .man__toc .tk {
+    display: none;
+  }
+  .rel .man__toc.has-tk a,
+  .fm-doc .man__toc.has-tk a {
+    padding-left: 0;
+  }
+}
+@media (max-width: 900px) {
+  .rec-ix .tk {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk i {
+    transition: none;
+  }
 }

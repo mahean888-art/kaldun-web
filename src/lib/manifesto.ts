@@ -1,3 +1,5 @@
+import { tickRuler, fracIndex } from '../components/ticks';
+
 /**
  * The manifesto page: the "On this page" list follows the reader, and the
  * share row copies the address.
@@ -19,6 +21,16 @@ export function initManifesto(root: Document = document): void {
     );
     for (const s of secs) io.observe(s);
     mark(secs[0]?.id ?? '');
+    const nav = links[0]!.closest<HTMLElement>('nav');
+    if (nav) {
+      const ruler = tickRuler(nav, links);
+      const follow = (): void => {
+        const tops = secs.map((s) => s.getBoundingClientRect().top + scrollY);
+        ruler.set(fracIndex(tops, scrollY + innerHeight * 0.3, scrollY + innerHeight >= document.documentElement.scrollHeight - 6));
+      };
+      addEventListener('scroll', follow, { passive: true });
+      follow();
+    }
   }
   const copy = root.querySelector<HTMLButtonElement>('[data-copy-link]');
   copy?.addEventListener('click', () => {

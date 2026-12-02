@@ -21,17 +21,13 @@ for i, page in enumerate(PAGES):
     if n: open(p, 'w').write(s2)
     print(page, n)
 
-# footer: the twin squares and the name, carved into the paper.
+# footer: the two-ring mark and the name, carved into the paper.
 # Three passes of the same drawing: a light edge (down-right), a soft shadow
 # (up-left), then the face, a shade darker than the page.
 p = os.path.join(ROOT, 'src/partials/footer.html')
 s = open(p).read()
-x0 = 160
-MARK = ('<g transform="translate(0 -2) scale(1.625)" fill="currentColor">'
-        '<path d="M8.85 12.92A30 30 0 0 1 55.15 12.92Q48.52 16.58 43.38 21.93A15.2 15.2 0 0 0 20.62 21.93Q15.48 16.58 8.85 12.92Z'
-        'M60.1 21.49A30 30 0 0 1 36.95 61.59Q37.09 54.02 35.03 46.89A15.2 15.2 0 0 0 46.41 27.18Q53.61 25.4 60.1 21.49Z'
-        'M27.05 61.59A30 30 0 0 1 3.9 21.49Q10.39 25.4 17.59 27.18A15.2 15.2 0 0 0 28.97 46.89Q26.91 54.02 27.05 61.59Z"/>'
-        '<circle cx="32" cy="32" r="9.2"/></g>')
+x0 = 214
+MARK = ('<g transform="translate(0 26) scale(1.6)" fill="currentColor"><path d="M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55Z"/></g>')
 layers = ''
 for cls, tag, dx in (('fc-hi', 'hi', 2.4), ('fc-sh', 'sh', -2.0), ('fc-face', 'fa', 0)):
     w, inner = dune.svg_inner(f'fmc-{tag}-{{FID}}', 'currentColor', 12)

@@ -34,11 +34,10 @@ const METRICS: readonly Metric[] = [
   ['W3 · MRG', '10.8', '14.2', '12.4', '±1.7', true],
 ];
 
-const MARK_OUTER = new Path2D(
-  'M8.85 12.92A30 30 0 0 1 55.15 12.92Q48.52 16.58 43.38 21.93A15.2 15.2 0 0 0 20.62 21.93Q15.48 16.58 8.85 12.92Z' +
-  'M60.1 21.49A30 30 0 0 1 36.95 61.59Q37.09 54.02 35.03 46.89A15.2 15.2 0 0 0 46.41 27.18Q53.61 25.4 60.1 21.49Z' +
-  'M27.05 61.59A30 30 0 0 1 3.9 21.49Q10.39 25.4 17.59 27.18A15.2 15.2 0 0 0 28.97 46.89Q26.91 54.02 27.05 61.59Z',
-);
+// the mark: two broken rings (the record, the future) joined by the run
+const MARK_W = 102;
+const MARK_H = 30;
+const MARK = new Path2D('M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55Z');
 
 type Cell = {
   x: number;
@@ -199,23 +198,22 @@ export function initFmField(cv: HTMLCanvasElement): void {
   };
 
   const eggTargets = (): { pts: { x: number; y: number }[]; g: number } => {
-    const S = Math.min(W * 0.48, H * 0.6);
+    const SW = Math.min(W * 0.86, H * 1.9);
+    const SH = (SW * MARK_H) / MARK_W;
     const off = document.createElement('canvas');
-    off.width = off.height = Math.ceil(S);
+    off.width = Math.ceil(SW);
+    off.height = Math.ceil(SH);
     const o = off.getContext('2d')!;
-    o.scale(S / 64, S / 64);
+    o.scale(SW / MARK_W, SH / MARK_H);
     o.fillStyle = '#fff';
-    o.fill(MARK_OUTER);
-    o.beginPath();
-    o.arc(32, 32, 9.2, 0, Math.PI * 2);
-    o.fill();
+    o.fill(MARK);
     const d = o.getImageData(0, 0, off.width, off.height).data;
-    const g = Math.max(8, S / 30);
+    const g = Math.max(7, SW / 110);
     const pts: { x: number; y: number }[] = [];
-    for (let y = g / 2; y < S; y += g) {
-      for (let x = g / 2; x < S; x += g) {
+    for (let y = g / 2; y < SH; y += g) {
+      for (let x = g / 2; x < SW; x += g) {
         const i = ((y | 0) * off.width + (x | 0)) * 4;
-        if (d[i + 3]! > 128) pts.push({ x: W / 2 - S / 2 + x, y: H / 2 - S / 2 + y });
+        if (d[i + 3]! > 128) pts.push({ x: W / 2 - SW / 2 + x, y: H / 2 - SH / 2 + y });
       }
     }
     return { pts, g };

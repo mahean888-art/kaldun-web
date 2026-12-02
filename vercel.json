@@ -84,6 +84,16 @@
       "source": "/journal/",
       "destination": "/blog/",
       "permanent": false
+    },
+    {
+      "source": "/join",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/join/",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

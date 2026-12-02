@@ -1,17 +1,9 @@
 #!/usr/bin/env node
 /**
- * Assemble the self-contained single-file build.
+ * Assemble the self-contained single-file build (`dist-artifact/kaldun.html`).
  *
- * Inputs (both produced by `npm run build:all`):
- *   dist/                 the real multi-page site — the markup comes from here
- *   dist-artifact/        one JS + one CSS bundle for the hash-router entry
- *
- * Output:
- *   dist-artifact/kaldun.html   one file, no external requests: CSS, JS and the
- *                               five woff2 faces are all inlined
- *
- * The markup is never re-authored here: the built document's body is used
- * verbatim, so the bundle cannot drift from the site.
+ * All CSS, JS, fonts, webp engravings, the Record, and the Monograph overlay
+ * live inside one portable HTML document — no external requests required.
  */
 
 import { readFile, writeFile, readdir } from 'node:fs/promises';
@@ -53,7 +45,7 @@ const main = async () => {
   const title = TITLE_RE.exec(html)?.[1]?.trim();
   if (!body || !title) throw new Error(`could not parse ${PAGE}`);
 
-  // The single file carries its images too: any /x.webp becomes a data URI.
+  // Inline all webp assets referenced in the markup
   let shell = body.replace(MODULE_SCRIPT_RE, '').trim();
   for (const name of new Set([...shell.matchAll(/(?:\.\/|\/)?([\w-]+\.webp)/g)].map((m) => m[1]))) {
     const bytes = await readFile(join(DIST, name));
@@ -61,28 +53,40 @@ const main = async () => {
     shell = shell.replace(new RegExp(`(?:\\./|/)?${name.replace('.', '\\.')}`, 'g'), data);
   }
 
-  // The other pages live on the site; the single file links to them there.
-  shell = shell.replace(/href="\/([^"#][^"]*)"/g, 'target="_blank" rel="noopener" href="https://foresightmachines.com/$1"');
-  // The page's own body class travels with it, set before anything renders.
-  if (bodyClass) shell = `<script>(function () { var c = ${JSON.stringify(bodyClass)}; var s = function () { document.body.className = c; }; if (document.body) s(); else document.addEventListener('DOMContentLoaded', s); })();</script>\n` + shell;
+  // Keep all in-page triggers (Record sections, Monograph, Home) local to the single file
+  shell = shell.replace(/<a\b([^>]*)>/g, (tag, attrs) => {
+    if (/data-(?:go|close|manifesto|rel-home|rel-discuss|home-lock)\b/.test(attrs)) {
+      return `<a${attrs.replace(/href="\/[^"]*"/, 'href="#"')}>`;
+    }
+    return `<a${attrs.replace(/href="\/([^"#][^"]*)"/, 'target="_blank" rel="noopener" href="https://foresightmachines.com/$1"')}>`;
+  });
 
   const cssPath = await findOne(OUT_DIR, '.css');
   const jsPath = await findOne(OUT_DIR, '.js');
   const css = await inlineFonts(await readFile(cssPath, 'utf8'));
   const js = await readFile(jsPath, 'utf8');
 
-  // The tab icon travels with the file too.
-  const icon = `data:image/svg+xml;base64,${(await readFile(join(DIST, 'favicon.svg'))).toString('base64')}`;
+  const icon = `data:image/svg+xml;base64,${(await readFile(join(DIST, 'favicon-fm.svg'))).toString('base64')}`;
 
-  const doc = `<link rel="icon" type="image/svg+xml" href="${icon}" />
+  const doc = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#141413" />
+<link rel="icon" type="image/svg+xml" href="${icon}" />
 <title>${title}</title>
 <style>
 ${css}
 </style>
+</head>
+<body class="${bodyClass}">
 ${shell}
 <script>
 ${js}
 </script>
+</body>
+</html>
 `;
 
   const target = join(OUT_DIR, 'kaldun.html');

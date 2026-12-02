@@ -2,14 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Foresight Machines</title>
     <link rel="canonical" href="https://foresightmachines.com/" />
     <meta
       name="description"
       content="Every institution will run on a Foresight Machine to simulate its world and change what happens next."
     />
-    <meta name="theme-color" content="#13110e" />
+    <meta name="theme-color" content="#141413" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-fm.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -33,44 +33,47 @@
 
   <body class="fm">
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="fm-home" data-home>
+    <canvas class="fm-field" id="fm-field" data-fm-field aria-label="A coupled field of institutional state ranges across money, power and trade. Moving the pointer propagates shocks across neighbours and resolves ranges onto calibrated figures." role="img"></canvas>
+
+    <div class="fm-chrome" data-home>
       <header class="fm-top">
-        <a class="fm-lock" href="/" aria-label="Foresight Machines, home"><!-- @logo --></a>
-        <nav class="fm-nav" aria-label="Main">
+        <a class="fm-lock" href="/" data-home-lock aria-label="Foresight Machines, home"><!-- @logo --></a>
+        <nav class="fm-nav" aria-label="Quick links">
+          <a href="/how-it-works/" data-go="how-it-works">How it works <span aria-hidden="true">↗</span></a>
           <a href="/discuss/" data-go="work" data-tab="decision">Discuss a decision <span aria-hidden="true">↗</span></a>
-          <a href="/discuss/" data-go="work" data-tab="partner">Design partners <span aria-hidden="true">↗</span></a>
           <a href="/join/" data-go="join">Join <span aria-hidden="true">↗</span></a>
         </nav>
       </header>
-      <main class="lg" id="main" data-ledger>
-        <div class="lg__strip lg__strip--past" data-lg-past aria-hidden="true"></div>
-        <section class="lg__hero">
-          <h1 class="lg__h"><span class="l1">Every institution will run</span> <span class="l2">on a Foresight&nbsp;Machine.</span></h1>
-          <p class="lg__sub">Foresight infrastructure for the financial and physical world.</p>
-        </section>
-        <div class="lg__seam">
-          <p class="lg__now"><i aria-hidden="true"></i><span data-lg-now>Now</span></p>
-          <div class="lg__keys" role="group" aria-label="Timeline" data-lg-keys>
-            <button type="button" data-lg-mode="rewind" aria-pressed="false"><span aria-hidden="true">◂◂</span> Rewind</button>
-            <button type="button" data-lg-mode="now" aria-pressed="false"><i aria-hidden="true"></i>Now</button>
-            <button type="button" data-lg-mode="run" aria-pressed="false">Run <span aria-hidden="true">▸</span></button>
+
+      <main class="fm-hero" id="main">
+        <div class="fm-hero__in" data-hero-in>
+          <h1 class="fm-hero__h">
+            <span class="l1">Every institution will run</span>
+            <span class="l2">on a Foresight&nbsp;Machine.</span>
+          </h1>
+          <div class="fm-pass">
+            <p class="fm-hero__sub">Foresight infrastructure for the financial and physical world.</p>
+            <span class="fm-pass__line" aria-hidden="true"></span>
           </div>
         </div>
-        <div class="lg__strip lg__strip--fut" data-lg-fut aria-hidden="true"></div>
-        <p class="sr-only">Behind the headline, a ledger of days. Above the line, figures already observed (reserves, redemptions, grid load, capacity and freight), each marked as landing inside or outside the range set for it beforehand. Below the line, the days ahead, shown as ranges that close on a single figure as each day arrives. Use Rewind, Now and Run, or drag the ledger, to move through time.</p>
+        <p class="sr-only">Behind the headline, a coupled grid of state variables across digital money, power and compute, and global trade. Open 90% ranges pinch onto calibrated actuals as shocks travel across neighbouring cells.</p>
       </main>
+
       <footer class="fm-bot">
         <span class="fm-bot__l">© 2026 Foresight Machines</span>
-        <button class="fm-pill" type="button" data-go="mission">
-          <span class="fm-pill__sheet" aria-hidden="true"><!-- @mark --></span>
-          <span class="fm-pill__tag">Mission</span>
-          <span class="fm-pill__t">There’s forecasting, and there’s foresight.</span>
-          <span class="fm-pill__r">Read <span aria-hidden="true">↑</span></span>
-        </button>
         <button class="fm-bot__r" type="button" data-lg-pause aria-pressed="false">Pause motion</button>
       </footer>
     </div>
+
+    <button class="fm-pill" id="pill" type="button" data-go="mission" aria-haspopup="dialog" aria-expanded="false" aria-controls="record">
+      <span class="fm-pill__spec" aria-hidden="true"><!-- @mark --><span class="fm-pill__trace"><i>404–421</i><b>412.4 ✓</b></span></span>
+      <span class="fm-pill__tag">Mission</span>
+      <span class="fm-pill__t">There’s forecasting, and there’s foresight.</span>
+      <span class="fm-pill__r">Read <span aria-hidden="true">↑</span></span>
+    </button>
+
+    <div class="rec-scrim" id="rec-scrim" data-scrim></div>
     <!-- @record -->
-    <div class="rec-fx" aria-hidden="true" data-rec-fx></div>
+    <!-- @manifesto-modal -->
   </body>
 </html>

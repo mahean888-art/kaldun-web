@@ -18,7 +18,8 @@ export function initReplay(fig: HTMLElement): void {
   const g = cols > 1 ? (Number(dots[dots.length - 1]?.getAttribute('cx')) - x0) / (cols - 1) : 0;
   const held = fig.querySelector<HTMLElement>('[data-rp-held]');
   const count = fig.querySelector<HTMLElement>('[data-rp-n]');
-  const sw = document.querySelector<HTMLElement>('[data-autonomy]');
+  const sw = fig.closest('.vz')?.querySelector<HTMLElement>('[data-autonomy]') ?? document.querySelector<HTMLElement>('[data-autonomy]');
+  const scrollRoot = fig.closest<HTMLElement>('[data-rec-scroll]');
   const END = 0.78; // the line stops short of the newest weeks: those are still open
 
   const set = (u: number): void => {
@@ -52,6 +53,6 @@ export function initReplay(fig: HTMLElement): void {
       else window.setTimeout(earn, 500);
     };
     requestAnimationFrame(step);
-  }, { threshold: 0.4 });
+  }, { root: scrollRoot, threshold: 0.35 });
   io.observe(fig);
 }

@@ -41,8 +41,9 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 20000);
-  scene.add(new THREE.HemisphereLight(0xfff6e8, 0xb9a98f, 1.25));
-  const sun = new THREE.DirectionalLight(0xffe7c4, 1.7);
+  const mono = document.body.classList.contains('fm') || document.body.classList.contains('fm-doc');
+  scene.add(new THREE.HemisphereLight(mono ? 0xffffff : 0xfff6e8, mono ? 0xc4c1ba : 0xb9a98f, 1.25));
+  const sun = new THREE.DirectionalLight(mono ? 0xffffff : 0xffe7c4, mono ? 1.55 : 1.7);
   sun.position.set(-0.55, 1, 1.1);
   scene.add(sun);
 
@@ -59,10 +60,10 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
   let map = mkMap();
   // light is baked per vertex: the front face is lit evenly, the curls fall away into shade
   const paper = new THREE.MeshBasicMaterial({ map, vertexColors: true });
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0xc9bfae, transparent: true, opacity: 0.32 });
+  const edgeMat = new THREE.LineBasicMaterial({ color: mono ? 0xc6c3bc : 0xc9bfae, transparent: true, opacity: 0.34 });
 
-  const plateMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#f7f3eb').multiplyScalar(FRONT) });
-  const ruleMat = new THREE.MeshBasicMaterial({ color: 0x2a2620 });
+  const plateMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(mono ? '#F4F2EE' : '#f7f3eb').multiplyScalar(FRONT) });
+  const ruleMat = new THREE.MeshBasicMaterial({ color: mono ? 0x141413 : 0x2a2620 });
   let plate: THREE.Group | null = null;
   let mesh: THREE.Mesh | null = null;
   let edges: THREE.Group | null = null;
@@ -77,7 +78,7 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
   // ---- one sheet: the books for one day, or a blank sheet if not yet known
   const rowCache = new Map<string, HTMLCanvasElement>();
   const drawRow = (day: number, known: boolean, isAsof: boolean): HTMLCanvasElement => {
-    const key = `${day}|${known}|${isAsof}|${texW}|${rowPx}`;
+    const key = `${day}|${known}|${isAsof}|${texW}|${rowPx}|${mono ? 1 : 0}`;
     const hit = rowCache.get(key);
     if (hit) return hit;
     const c = document.createElement('canvas');
@@ -86,21 +87,25 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
     const g = c.getContext('2d')!;
     const date = new Date(now0 + day * DAY);
     const wkend = date.getDay() === 0 || date.getDay() === 6;
-    g.fillStyle = wkend ? '#f1ece2' : '#f6f2ea';
+    g.fillStyle = mono ? (wkend ? '#ECEAE4' : '#F4F2EE') : (wkend ? '#f1ece2' : '#f6f2ea');
     g.fillRect(0, 0, texW, rh);
     // sheet edge and faint ledger rule
-    g.fillStyle = 'rgba(60,48,32,0.18)'; g.fillRect(0, rh - Math.max(1, k), texW, Math.max(1, k));
-    g.fillStyle = 'rgba(60,48,32,0.06)'; g.fillRect(0, 0, texW, Math.max(1, k));
+    g.fillStyle = mono ? 'rgba(20,20,19,0.16)' : 'rgba(60,48,32,0.18)'; g.fillRect(0, rh - Math.max(1, k), texW, Math.max(1, k));
+    g.fillStyle = mono ? 'rgba(20,20,19,0.05)' : 'rgba(60,48,32,0.06)'; g.fillRect(0, 0, texW, Math.max(1, k));
     const pad = 12 * k, gut = 132 * k, by = rh - pad; // everything sits on the sheet's lower edge
     g.textBaseline = 'alphabetic';
     // the date: weekday and month over the day number
     g.font = `500 ${Math.round(12 * k)}px "IBM Plex Mono", monospace`;
-    g.fillStyle = isAsof ? (getComputedStyle(document.body).getPropertyValue('--asof-t').trim() || '#C76E00') : known ? '#6f6a62' : 'rgba(111,106,98,0.42)';
+    g.fillStyle = isAsof
+      ? (mono ? '#141413' : (getComputedStyle(document.body).getPropertyValue('--asof-t').trim() || '#C76E00'))
+      : known
+        ? (mono ? '#686661' : '#6f6a62')
+        : (mono ? 'rgba(20,20,19,0.34)' : 'rgba(111,106,98,0.42)');
     g.fillText(`${isAsof ? 'As of · ' : ''}${WK[date.getDay()]} · ${MON[date.getMonth()]}`.toUpperCase(), pad, by - 32 * k);
-    g.fillStyle = known ? '#1d1a16' : 'rgba(29,26,22,0.24)';
+    g.fillStyle = known ? (mono ? '#141413' : '#1d1a16') : (mono ? 'rgba(20,20,19,0.2)' : 'rgba(29,26,22,0.24)');
     g.font = `400 ${Math.round(30 * k)}px Geist, Helvetica, Arial, sans-serif`;
     g.fillText(String(date.getDate()), pad, by - 2 * k);
-    if (isAsof) { g.fillStyle = getComputedStyle(document.body).getPropertyValue('--asof').trim() || '#E88A00'; g.fillRect(0, 0, 4 * k, rh); }
+    if (isAsof) { g.fillStyle = mono ? '#141413' : (getComputedStyle(document.body).getPropertyValue('--asof').trim() || '#E88A00'); g.fillRect(0, 0, 4 * k, rh); }
     // the panels: a title, then the figures, bottom-aligned
     const nP = Math.max(1, Math.min(PANELS.length, Math.floor((texW - gut) / (230 * k))));
     const pw = (texW - gut - pad) / nP;
@@ -109,12 +114,12 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
     const top = by - (lines - 1) * 15 * k - 18 * k;
     for (let p = 0; p < nP; p++) {
       const x0 = gut + p * pw;
-      g.fillStyle = 'rgba(60,48,32,0.16)'; g.fillRect(x0, pad * 0.6, Math.max(1, k), rh - pad * 1.2);
+      g.fillStyle = mono ? 'rgba(20,20,19,0.14)' : 'rgba(60,48,32,0.16)'; g.fillRect(x0, pad * 0.6, Math.max(1, k), rh - pad * 1.2);
       g.font = `500 ${Math.round(12 * k)}px "IBM Plex Mono", monospace`;
-      g.fillStyle = known ? '#8a857c' : 'rgba(138,133,124,0.45)';
+      g.fillStyle = known ? (mono ? '#76746E' : '#8a857c') : (mono ? 'rgba(20,20,19,0.34)' : 'rgba(138,133,124,0.45)');
       g.fillText(PANELS[(p + (day & 3)) % PANELS.length]!.toUpperCase(), x0 + 12 * k, top);
       if (!known) {
-        g.fillStyle = 'rgba(60,48,32,0.08)';
+        g.fillStyle = mono ? 'rgba(20,20,19,0.07)' : 'rgba(60,48,32,0.08)';
         for (let l = 0; l < lines; l++) g.fillRect(x0 + 12 * k, top + (12 + l * 15) * k, pw - 28 * k, Math.max(1, k * 0.8));
         continue;
       }
@@ -123,7 +128,11 @@ export function createDrum(canvas: HTMLCanvasElement, opts: { exporting?: boolea
       for (let l = 0; l < lines; l++) for (let cI = 0; cI < cols; cI++) {
         const v = r();
         const lit = r() < 0.045;
-        g.fillStyle = lit ? (getComputedStyle(document.body).getPropertyValue('--asof-t').trim() || '#C76E00') : v < 0.1 ? '#9a948a' : '#2a2620';
+        g.fillStyle = lit
+          ? (mono ? '#141413' : (getComputedStyle(document.body).getPropertyValue('--asof-t').trim() || '#C76E00'))
+          : v < 0.1
+            ? (mono ? '#928F88' : '#9a948a')
+            : (mono ? '#1E1D1B' : '#2a2620');
         const n = v < 0.5 ? (v * 900 + 10).toFixed(1) : String(Math.round(v * 99));
         g.fillText(n, x0 + 12 * k + cI * ((pw - 24 * k) / cols), top + (16 + l * 15) * k);
       }

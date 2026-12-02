@@ -2,8 +2,7 @@
  * Worlds: three engraved spec sheets. Each plate carries one hairline frame
  * with a notch at the top centre for its code, drawn to the plate's real size.
  * The world is engraved in ink; what moves in it (traffic, current, cargo)
- * lights in amber when the plate is pointed at, focused, or, on touch
- * screens, centred in view.
+ * lights when the plate is pointed at, focused, or, on touch screens, centred.
  */
 const NOTCH_W = 96, NOTCH_D = 14, SLOPE = 12, R = 10;
 
@@ -28,11 +27,15 @@ function frame(el: HTMLElement): void {
 export function initWorlds(root: HTMLElement): void {
   const plates = Array.from(root.querySelectorAll<HTMLElement>('.wp'));
   if (!plates.length) return;
+  const scrollRoot = root.closest<HTMLElement>('[data-rec-scroll]');
   const ro = new ResizeObserver((es) => es.forEach((e) => frame(e.target as HTMLElement)));
   plates.forEach((p) => { frame(p); ro.observe(p); });
-  initEngravings(root);
+  initEngravings(root, scrollRoot);
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => (e.target as HTMLElement).classList.toggle('is-lit', e.isIntersecting)), { rootMargin: '-35% 0px -35% 0px' });
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => (e.target as HTMLElement).classList.toggle('is-lit', e.isIntersecting)),
+      { root: scrollRoot, rootMargin: '-32% 0px -32% 0px' },
+    );
     plates.forEach((p) => io.observe(p));
   }
 }
@@ -78,11 +81,20 @@ export async function engrave(cv: HTMLCanvasElement, lit: boolean): Promise<void
   }
 }
 
-export function initEngravings(root: HTMLElement): void {
+export function initEngravings(root: HTMLElement, scrollRoot?: HTMLElement | null): void {
   const cvs = Array.from(root.querySelectorAll<HTMLCanvasElement>('canvas[data-src]'));
-  const run = (): void => cvs.forEach((c) => void engrave(c, c.classList.contains('wp__lit')));
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); run(); } }, { rootMargin: '600px 0px' });
+  let done = false;
+  const run = (): void => { done = true; cvs.forEach((c) => void engrave(c, c.classList.contains('wp__lit'))); };
+  const io = new IntersectionObserver(
+    (es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); run(); } },
+    { root: scrollRoot ?? null, rootMargin: '800px 0px' },
+  );
   io.observe(root);
   let t = 0, lastW = innerWidth;
-  addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(t); t = window.setTimeout(run, 200); });
+  addEventListener('resize', () => {
+    if (innerWidth === lastW || !done) return;
+    lastW = innerWidth;
+    clearTimeout(t);
+    t = window.setTimeout(run, 200);
+  });
 }

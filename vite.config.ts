@@ -1,50 +1,61 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 
-/** One footer for every page: src/partials/footer.html, injected at <!-- @footer -->. */
 /**
  * Section URLs (/mission/, /worlds/, /discuss/ ...) are the homepage with the
- * record already open at that section: one source for every page.
+ * Record already open at that section on first paint (zero FOUC, crawler-ready).
  */
-const homeAt = (html: string): string => {
+const homeAt = (html: string): { html: string; isSection: boolean } => {
   const m = /<!-- @home:([\w-]+)\|([^|]*)\|([^|]*)\|([^ ]*) -->/.exec(html);
-  if (!m) return html;
+  if (!m) return { html, isSection: false };
   const [, at, title, desc, url] = m;
-  return readFileSync('index.html', 'utf8')
-    .replace('<body class="fm">', `<body class="fm" data-open="${at}">`)
-    .replace('<title>Foresight Machines</title>', `<title>${title} · Foresight Machines</title>`)
+  const fullTitle = `${title} · Foresight Machines`;
+  const out = readFileSync('index.html', 'utf8')
+    .replace('<body class="fm">', `<body class="fm panel-open" data-open="${at}">`)
+    .replace('<title>Foresight Machines</title>', `<title>${fullTitle}</title>`)
+    .replace('<meta name="theme-color" content="#141413" />', '<meta name="theme-color" content="#F4F2EE" />')
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1https://foresightmachines.com${url}$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1https://foresightmachines.com${url}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${fullTitle}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${desc}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${fullTitle}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${desc}$2`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${desc}$2`);
+  return { html: out, isSection: true };
 };
+
 let logoN = 0;
-const footer = (): Plugin => ({
-  name: 'fm-footer',
+let footN = 0;
+
+const partials = (): Plugin => ({
+  name: 'fm-partials',
   transformIndexHtml: {
     order: 'pre',
-    handler: (html: string) =>
-    homeAt(html)
-      .replace('<!-- @record -->', readFileSync('src/partials/record.html', 'utf8'))
-      .replace(/<!-- @logo -->/g, () => readFileSync('src/partials/fm-logo.html', 'utf8').replace(/\{ID\}/g, `fmw${++logoN}`))
-      .replace(/<!-- @mark -->/g, () => readFileSync('src/partials/fm-mark.svg', 'utf8'))
-      .replace('<!-- @dkhead -->', readFileSync('src/partials/dk-head.html', 'utf8'))
-      .replace('<!-- @dkfoot -->', readFileSync('src/partials/dk-foot.html', 'utf8'))
-      .replace('<!-- @footer -->', readFileSync('src/partials/footer.html', 'utf8'))
-      .replace('<!-- @film -->', readFileSync('src/partials/film.svg', 'utf8'))
-      .replace('<!-- @proving -->', readFileSync('src/partials/proving.html', 'utf8'))
-      .replace(/<!-- @iso-world-(\d) -->/g, (_m, n: string) => readFileSync(`src/partials/iso-world-${n}.html`, 'utf8')),
+    handler: (raw: string) => {
+      const { html: base, isSection } = homeAt(raw);
+      let recordHtml = readFileSync('src/partials/record.html', 'utf8');
+      if (isSection) {
+        recordHtml = recordHtml.replace('id="record" data-rec role="dialog" aria-modal="true" aria-labelledby="rec-title" hidden', 'id="record" data-rec role="dialog" aria-modal="true" aria-labelledby="rec-title" class="rec ready"');
+      }
+      return (isSection ? base.replace('class="rec-scrim"', 'class="rec-scrim on"') : base)
+        .replace('<!-- @record -->', recordHtml)
+        .replace('<!-- @manifesto-modal -->', readFileSync('src/partials/manifesto-modal.html', 'utf8'))
+        .replace(/<!-- @footer -->/g, () => readFileSync('src/partials/footer.html', 'utf8').replace(/\{FID\}/g, `f${++footN}`))
+        .replace(/<!-- @logo -->/g, () => readFileSync('src/partials/fm-logo.html', 'utf8').replace(/\{ID\}/g, `fmw${++logoN}`))
+        .replace(/<!-- @mark -->/g, () => readFileSync('src/partials/fm-mark.svg', 'utf8'))
+        .replace('<!-- @dkhead -->', readFileSync('src/partials/dk-head.html', 'utf8'))
+        .replace('<!-- @dkfoot -->', readFileSync('src/partials/dk-foot.html', 'utf8'))
+        .replace('<!-- @film -->', readFileSync('src/partials/film.svg', 'utf8'))
+        .replace('<!-- @proving -->', readFileSync('src/partials/proving.html', 'utf8'))
+        .replace(/<!-- @iso-world-(\d) -->/g, (_m, n: string) => readFileSync(`src/partials/iso-world-${n}.html`, 'utf8'));
+    },
   },
 });
 
-/**
- * Static documents: the homepage and the Journal. All copy is in the HTML, so
- * each page is readable without JavaScript and indexable by crawlers;
- * TypeScript only enhances.
- */
 export default defineConfig({
   base: './',
   appType: 'mpa',
-  plugins: [footer()],
+  plugins: [partials()],
   build: {
     target: 'es2020',
     cssMinify: true,

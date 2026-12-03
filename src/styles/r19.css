@@ -1890,3 +1890,144 @@ body.fm-doc button:focus-visible {
     height: 9px;
   }
 }
+
+/* How it works · the record: one strip of calls across the three worlds */
+.rec .rrec {
+  margin: 28px 0 0;
+}
+.rec .rrec__l {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 12px;
+}
+.rec .rrec__l span:last-child {
+  color: var(--mute);
+}
+.rec .rrec__k {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rec .rrec__k li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 14px 16px 0;
+  border-right: 1px solid var(--line);
+}
+.rec .rrec__k li + li {
+  padding-left: 14px;
+}
+.rec .rrec__k li:last-child {
+  border-right: 0;
+}
+.rec .rrec__k li.is-now {
+  background: rgba(20, 20, 19, 0.04);
+}
+.rec .rrec__k span {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+.rec .rrec__k .rr-t {
+  min-height: 36px;
+  text-transform: uppercase;
+}
+.rec .rrec__k .rr-r {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.rec .rrec__k b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 19px;
+  color: var(--ink);
+}
+.rec .rrec__k b.rr-open {
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.rr-ck,
+.rr-rg {
+  flex: none;
+}
+.rr-ck {
+  width: 10px;
+  height: 6px;
+  border-left: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg) translateY(-2px);
+}
+.rr-rg {
+  width: 9px;
+  height: 9px;
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+}
+.rec .rrec .vz__cap {
+  margin-top: 14px;
+}
+.rec .rrec__k li:nth-child(4) {
+  border-right: 0;
+}
+.rec .rrec__k li:nth-child(n + 5) {
+  border-top: 1px solid var(--line);
+}
+.rec .rrec__k li:nth-child(5) {
+  padding-left: 0;
+}
+@media (max-width: 600px) {
+  .rec .rrec__k {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rec .rrec__k li:nth-child(4) {
+    border-right: 1px solid var(--line);
+  }
+  .rec .rrec__k li:nth-child(even) {
+    border-right: 0;
+  }
+  .rec .rrec__k li:nth-child(odd) {
+    padding-left: 0;
+  }
+  .rec .rrec__k li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .rec .rrec__k li:nth-child(5) {
+    padding-left: 0;
+  }
+  .rec .rrec__l span:last-child {
+    display: none;
+  }
+}
+
+/* Worlds · one credit line and the emergent risks, quietly, under each world */
+.rec .wp__cr {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.rec .wp__risk {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.rec .wp__risk span {
+  color: var(--ink);
+}

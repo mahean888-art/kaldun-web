@@ -206,8 +206,8 @@ export function initTape(root: HTMLElement): void {
   };
 
   const drawModel = (t: number): void => {
-    // what the three worlds actually run on: money, power, trade, and the rules
-    const srcs = ['Ledgers', 'Contracts', 'Market data', 'Grid telemetry', 'Vessel tracks', 'Rules & filings'];
+    // what the three worlds actually run on: money, power, trade (grid, vessels, satellites), and the rules
+    const srcs = ['Ledgers', 'Contracts', 'Market data', 'Grid telemetry', 'Vessel tracks', 'Satellite feeds', 'Rules & filings'];
     const narrow = SW < 440;
     const bw = narrow ? Math.min(124, SW * 0.42) : Math.min(170, SW * 0.3);
     const bx = narrow ? SW - bw / 2 - 12 : SW * 0.66;

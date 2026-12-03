@@ -19,7 +19,8 @@ type Metric = readonly [code: string, lo: string, hi: string, val: string, sprea
 // Each tag names a real system or place and how far ahead the call was made.
 // Figures are illustrative but kept in believable ranges for each system:
 // rates in %, Fedwire in $tn/day, grid load in GW, GPU rental in $/hr,
-// EPEX day-ahead in EUR/MWh, strait and canal transits per day, the Baltic Dry Index.
+// EPEX day-ahead in EUR/MWh, strait and canal transits per day, the Baltic Dry Index,
+// satellite crop health (NDVI), and Pacific sea-surface temperatures in °C (anomaly for Niño 3.4).
 const METRICS: readonly Metric[] = [
   // money
   ['T-BILLS +1Q', '3.4', '3.9', '3.62', '±0.25', true],
@@ -39,12 +40,16 @@ const METRICS: readonly Metric[] = [
   ['SUEZ +1W', '31', '42', '36', '±5.5', true],
   ['PANAMA +1W', '32', '38', '39', '±3', false],
   ['BDI +1M', '1480', '1760', '1,612', '±140', true],
+  // the physical world from orbit: crop health, and the ocean that drives El Niño
+  ['SAT-NDVI +1M', '0.41', '0.52', '0.47', '±0.05', true],
+  ['NIÑO3.4 +3M', '1.6', '2.4', '2.1', '±0.4', true],
+  ['SAT-SST +1W', '28.1', '29.0', '28.6', '±0.4', true],
 ];
 
-// the mark: the record and the future (broken rings) on one line, with the now between them
-const MARK_W = 102;
+// the mark: three worlds as machined octagons, broken top and bottom, joined by one rail
+const MARK_W = 158.8;
 const MARK_H = 30;
-const MARK = new Path2D('M13.6 1.07A14 14 0 1 0 13.6 28.93L13.6 25.61A10.7 10.7 0 1 1 13.6 4.39ZM16.4 28.93A14 14 0 1 0 16.4 1.07L16.4 4.39A10.7 10.7 0 1 1 16.4 25.61ZM85.6 1.07A14 14 0 1 0 85.6 28.93L85.6 25.61A10.7 10.7 0 1 1 85.6 4.39ZM88.4 28.93A14 14 0 1 0 88.4 1.07L88.4 4.39A10.7 10.7 0 1 1 88.4 25.61ZM15 13.55L15 16.45L87 16.45L87 13.55ZM51 10.4A4.6 4.6 0 1 0 51 19.6A4.6 4.6 0 1 0 51 10.4Z');
+const MARK = new Path2D('M16.40 4.10L19.51 4.10L25.90 10.49L25.90 13.70L15.00 13.70L15.00 16.30L25.90 16.30L25.90 19.51L19.51 25.90L16.40 25.90L16.40 29.00L20.80 29.00L29.00 20.80L29.00 16.30L65.40 16.30L65.40 20.80L73.60 29.00L78.00 29.00L78.00 25.90L74.89 25.90L68.50 19.51L68.50 16.30L90.30 16.30L90.30 19.51L83.91 25.90L80.80 25.90L80.80 29.00L85.20 29.00L93.40 20.80L93.40 16.30L129.80 16.30L129.80 20.80L138.00 29.00L142.40 29.00L142.40 25.90L139.29 25.90L132.90 19.51L132.90 16.30L143.80 16.30L143.80 13.70L132.90 13.70L132.90 10.49L139.29 4.10L142.40 4.10L142.40 1.00L138.00 1.00L129.80 9.20L129.80 13.70L93.40 13.70L93.40 9.20L85.20 1.00L80.80 1.00L80.80 4.10L83.91 4.10L90.30 10.49L90.30 13.70L68.50 13.70L68.50 10.49L74.89 4.10L78.00 4.10L78.00 1.00L73.60 1.00L65.40 9.20L65.40 13.70L29.00 13.70L29.00 9.20L20.80 1.00L16.40 1.00ZM148.31 4.10L154.70 10.49L154.70 19.51L148.31 25.90L145.20 25.90L145.20 29.00L149.60 29.00L157.80 20.80L157.80 9.20L149.60 1.00L145.20 1.00L145.20 4.10ZM9.20 29.00L13.60 29.00L13.60 25.90L10.49 25.90L4.10 19.51L4.10 10.49L10.49 4.10L13.60 4.10L13.60 1.00L9.20 1.00L1.00 9.20L1.00 20.80Z');
 
 type Cell = {
   x: number;
@@ -226,7 +231,7 @@ export function initFmField(cv: HTMLCanvasElement): void {
     const o = off.getContext('2d')!;
     o.scale(SW / MARK_W, SH / MARK_H);
     o.fillStyle = '#fff';
-    o.fill(MARK);
+    o.fill(MARK, 'evenodd');
     const d = o.getImageData(0, 0, off.width, off.height).data;
     const g = Math.max(7, SW / 110);
     const pts: { x: number; y: number }[] = [];

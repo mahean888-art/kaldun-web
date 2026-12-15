@@ -2091,3 +2091,11 @@ body.fm-doc button:focus-visible {
 .man__sec p {
   text-wrap: pretty;
 }
+
+/* Worlds cards: the promise in ink, what stands behind it in grey; ranges never split */
+.rec .wp__cr > span {
+  color: var(--mute);
+}
+.rec .wp__cr .nb {
+  white-space: nowrap;
+}
